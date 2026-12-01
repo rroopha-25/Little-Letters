@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Little Letters – tracing, shapes and games for little ones</title>
+<meta name="description" content="A calm, ad-free app for ages 1–4: trace letters, numbers, shapes and lines, and play Shape Fit and Five Senses. Kid-lock keeps little hands on the activity.">
+<meta name="theme-color" content="#dff0ff">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Little Letters">
+<meta property="og:title" content="Little Letters"><meta property="og:description" content="Tracing, shapes and games for ages 1–4. No ads, no tracking.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23dff0ff'/%3E%3Cpath d='M50 12l11 24 26 3-19 18 5 26-23-13-23 13 5-26-19-18 26-3z' fill='%23ffc933' stroke='%23e0a000' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Andika&family=Baloo+Thambi+2:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: three quiet screens. Pick something to learn, pick a letter, then one big writing board. */
+:root{
+  --bg:#eef7ff; --ink:#231f4d; --muted:#6a6791; --card:#ffffff; --line:#d5e3f7;
+  --sun:#ffc933; --coral:#ff6b6b; --mint:#1fb87f; --grape:#7a5cff; --amber:#ff9f1c;
+  --accent:var(--grape);
+  --display:"Baloo 2","Andika",system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--display);font-size:17px;line-height:1.3;overflow-x:hidden}
+html.kid,html.kid body{overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible,select:focus-visible{outline:4px solid var(--grape);outline-offset:3px}
+[hidden]{display:none!important}
+svg{display:block}
+
+/* shared round button */
+.rb{width:56px;height:56px;border-radius:50%;background:var(--card);display:grid;place-items:center;flex:none;position:relative;box-shadow:0 4px 0 rgba(35,31,77,.13)}
+.rb svg{width:28px;height:28px;fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.rb:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(35,31,77,.13)}
+.rb.hold::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:5px solid var(--grape);clip-path:inset(0 100% 0 0);animation:hold 1.2s linear forwards}
+@keyframes hold{to{clip-path:inset(0 0 0 0)}}
+.stars{display:inline-flex;align-items:center;gap:6px;background:var(--card);border-radius:99px;padding:3px 14px 3px 8px;font-weight:800;font-size:20px;font-variant-numeric:tabular-nums;box-shadow:0 3px 0 rgba(35,31,77,.1)}
+.stars svg{width:24px;height:24px}
+.off-slash{display:none}
+.rb.muted .off-slash{display:block}
+
+/* ---------- 1. home ---------- */
+.page{max-width:560px;margin:0 auto;padding:14px 18px 30px;min-height:100%;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hero{text-align:center;margin:8px 0 18px}
+.hero .mas{width:96px;height:96px;margin:0 auto;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.hero h1{margin:4px 0 2px;font-size:40px;font-weight:800;letter-spacing:-.01em}
+.hero p{margin:0;color:var(--muted);font-size:19px}
+#cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;flex:1;align-content:start}
+.card{background:var(--card);border-radius:28px;aspect-ratio:1/1.02;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 8px 0 rgba(35,31,77,.12);transition:transform .1s,box-shadow .1s}
+.card:active{transform:translateY(5px);box-shadow:0 3px 0 rgba(35,31,77,.12)}
+.card .big{width:min(30vw,128px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:min(15vw,64px);font-weight:700;line-height:1}
+.card .nm{font-size:22px;font-weight:800}
+.card .sub{font-size:14px;color:var(--muted);margin-top:-6px}
+
+/* ---------- 2. language page ---------- */
+.ttl{flex:1;text-align:center;font-size:28px;font-weight:800;line-height:1}
+.ttl small{display:block;font-size:14px;font-weight:600;color:var(--muted);margin-top:2px}
+.pills{display:flex;gap:10px;justify-content:center;margin:14px 0 10px;flex-wrap:wrap}
+.pill{background:var(--card);border-radius:18px;padding:6px 20px;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:22px;box-shadow:0 4px 0 rgba(35,31,77,.1);line-height:1.1}
+.pill small{font-size:12px;font-weight:600;color:var(--muted)}
+.pill[aria-pressed="true"]{background:var(--accent);color:#fff}
+.pill[aria-pressed="true"] small{color:rgba(255,255,255,.85)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:10px;padding-bottom:110px}
+.cell{background:var(--card);border-radius:20px;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;box-shadow:0 4px 0 rgba(35,31,77,.1)}
+.cell:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(35,31,77,.1)}
+.cell .g{font-size:40px;line-height:1.1}
+.cell .st{position:absolute;bottom:5px;display:flex;gap:2px}
+.cell .st svg{width:13px;height:13px}
+.dock{position:fixed;left:0;right:0;bottom:0;padding:12px 18px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(238,247,255,0),var(--bg) 40%);display:flex;gap:12px;justify-content:center;z-index:10}
+.go{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--mint);color:#fff;border-radius:26px;min-height:68px;padding:8px 44px;font-size:28px;font-weight:800;box-shadow:0 6px 0 #11805a;flex:1;max-width:320px}
+.go:active{transform:translateY(4px);box-shadow:0 2px 0 #11805a}
+.go svg{width:30px;height:30px;fill:#fff}
+.pop-btn{width:68px;height:68px;border-radius:50%;background:var(--coral);display:grid;place-items:center;box-shadow:0 6px 0 #b33f3f}
+.pop-btn:active{transform:translateY(4px);box-shadow:0 2px 0 #b33f3f}
+.pop-btn svg{width:34px;height:34px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round}
+
+/* ---------- 3. board ---------- */
+.screen{position:fixed;inset:0;z-index:50;background:linear-gradient(180deg,#dff0ff,#fbf1ff);display:flex;flex-direction:column;align-items:center;padding:10px 16px 14px;gap:8px;height:100dvh}
+.sbar{width:100%;max-width:640px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.pips{display:flex;gap:8px}
+.pip{padding:2px 12px;border-radius:99px;background:rgba(255,255,255,.7);font-weight:800;font-size:17px;color:var(--muted);min-height:38px;border:3px solid transparent}
+.pip.on{background:var(--grape);color:#fff}
+.pip.ok{border-color:var(--mint)}
+.pips.kid .pip{pointer-events:none}
+.mascot{width:60px;height:60px;flex:none}
+.mascot .happy,.mascot .try{display:none}
+.mascot.is-happy .idle,.mascot.is-try .idle{display:none}
+.mascot.is-happy .happy{display:block}
+.mascot.is-try .try{display:block}
+.mascot.is-happy{animation:jump .5s ease-in-out 4}
+.mascot.is-try{animation:wiggle .5s ease-in-out 2}
+@keyframes jump{50%{transform:translateY(-12px) scale(1.1)}}
+@keyframes wiggle{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+#board{position:relative;background:#fff;border:4px solid var(--grape);border-radius:28px;box-shadow:0 8px 0 rgba(35,31,77,.15);flex:none;overflow:hidden}
+#board canvas{position:absolute;inset:0;width:100%;height:100%}
+#cInk{touch-action:none}
+#reward{position:absolute;inset:0;background:rgba(255,255,255,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;animation:pop .35s ease-out;padding:8px}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+#reward .emo{font-size:min(28vw,140px);line-height:1.1;animation:jump .8s ease-in-out 3}
+#reward .wd{font-size:34px;font-weight:800;line-height:1.1}
+#reward .wd .hl{color:var(--coral)}
+#reward .sr{display:flex;gap:6px;margin-top:8px}
+#reward .sr svg{width:44px;height:44px;animation:jump .6s ease-in-out 2}
+.meter{width:100%;max-width:560px;height:14px;border-radius:99px;background:rgba(255,255,255,.85);overflow:hidden;flex:none}
+.meter i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--coral),var(--sun),var(--mint));transition:width .2s}
+.tools{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.tools .rb{width:62px;height:62px}
+.tools .rb svg{width:31px;height:31px}
+.tools .okb{background:var(--mint);box-shadow:0 4px 0 #11805a}
+.tools .okb svg{stroke:#fff;stroke-width:3.4}
+
+/* ---------- sound pop ---------- */
+#game .hearbig{width:104px;height:104px;background:var(--sun);margin-top:8px}
+#game .hearbig svg{width:52px;height:52px}
+#gsay{font-size:22px;font-weight:700;text-align:center;min-height:30px}
+#bubbles{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;align-content:center;flex:1;width:100%;max-width:640px}
+.bub{width:min(30vw,170px);aspect-ratio:1;border-radius:50%;font-size:min(14vw,80px);font-weight:700;color:#fff;display:grid;place-items:center;box-shadow:inset -8px -10px 0 rgba(0,0,0,.12),0 8px 0 rgba(35,31,77,.14);animation:float 3s ease-in-out infinite}
+.bub:nth-child(2){animation-delay:-1s}.bub:nth-child(3){animation-delay:-2s}
+@keyframes float{50%{transform:translateY(-12px)}}
+.bub.bad{animation:shake .4s}
+.bub.gone{animation:none;transform:scale(1.5);opacity:0;transition:all .3s}
+@keyframes shake{25%{transform:translateX(-12px)}75%{transform:translateX(12px)}}
+
+/* ---------- mini games ---------- */
+#mg .hearbig{width:84px;height:84px;background:var(--sun);margin-top:2px}
+#mg .hearbig svg{width:44px;height:44px}
+#cap{font-size:26px;font-weight:800;text-align:center}#cap:empty{display:none}
+#msay{font-size:22px;font-weight:700;text-align:center;min-height:30px}
+#marea{flex:1;width:100%;max-width:640px;display:flex;flex-direction:column;position:relative}
+#marea .bubbles{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;align-content:center;flex:1}
+.slots,.pieces{display:flex;justify-content:space-around;align-items:center;gap:10px}
+.slots{flex:1;align-items:center}.pieces{flex:1;border-top:4px dashed rgba(35,31,77,.15);padding-top:14px}
+.slot,.piece{width:min(28vw,150px);aspect-ratio:1;display:grid;place-items:center}
+.slot svg,.piece svg{width:100%;height:100%;overflow:visible}
+.piece{touch-action:none;cursor:grab;position:relative;z-index:5;filter:drop-shadow(0 6px 0 rgba(35,31,77,.16))}
+.piece.drag{z-index:20;filter:drop-shadow(0 14px 8px rgba(35,31,77,.22));cursor:grabbing}
+.piece.back{transition:transform .25s}
+.piece.hid{visibility:hidden}
+.slot.ok svg{animation:pop .5s}
+@keyframes pop{40%{transform:scale(1.22)}}
+.bub.emo{font-size:min(20vw,96px);background:#fff;box-shadow:0 8px 0 rgba(35,31,77,.14)}
+.dots{display:flex;gap:8px}
+.dots i{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--grape)}
+.dots i.on{background:var(--sun);border-color:var(--sun)}
+
+/* ---------- modals ---------- */
+.modal{position:fixed;inset:0;z-index:300;background:rgba(35,31,77,.55);display:grid;place-items:end center;padding:0}
+.modal.mid{place-items:center;padding:16px}
+.sheet{background:#fff;border-radius:28px 28px 0 0;padding:20px 20px calc(24px + env(safe-area-inset-bottom));width:100%;max-width:520px;display:flex;flex-direction:column;gap:14px}
+.modal.mid .sheet{border-radius:28px;max-width:360px;text-align:center}
+.sheet h3{margin:0;font-size:24px}
+.sheet p{margin:0;color:var(--muted)}
+.lbl{font-size:14px;font-weight:700;color:var(--muted);letter-spacing:.05em;text-transform:uppercase;margin-bottom:6px}
+.seg{display:flex;background:var(--bg);border-radius:16px;padding:4px;gap:4px}
+.seg button{flex:1;padding:8px 6px;border-radius:12px;font-weight:700;min-height:46px;font-size:17px}
+.seg button[aria-pressed="true"]{background:var(--sun)}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;font-weight:700;font-size:18px;text-align:left;width:100%}
+.sw small{display:block;font-weight:500;color:var(--muted);font-size:14px}
+.sw i{width:54px;height:32px;border-radius:99px;background:#cbc6e4;position:relative;flex:none;transition:background .2s}
+.sw i::after{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw[aria-pressed="true"] i{background:var(--mint)}
+.sw[aria-pressed="true"] i::after{transform:translateX(22px)}
+.vrow{display:flex;gap:8px}
+select{flex:1;min-width:0;font:inherit;font-size:16px;padding:10px;border-radius:14px;border:3px solid var(--line);background:#fff}
+.btn{background:var(--bg);border:3px solid var(--line);border-radius:16px;padding:8px 18px;font-weight:800;font-size:20px;min-height:50px}
+.btn.pri{background:var(--mint);border-color:var(--mint);color:#fff}
+.q{font-size:36px;font-weight:800}
+.opts,.acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.rbtns{display:flex;gap:14px;margin-top:14px;justify-content:center}.rbtn{height:64px;padding:0 26px;border-radius:32px;font-weight:800;font-size:22px;font-family:inherit;border:0;color:#231f4d;background:#fff;box-shadow:0 5px 0 rgba(35,31,77,.15)}.rbtn.go{background:#ffc933;min-width:150px}.rbtn:active{transform:translateY(3px)}
+.clapfx{position:fixed;left:50%;top:32%;font-size:120px;line-height:1;z-index:250;pointer-events:none;transform:translate(-50%,-50%);animation:clapz 2.5s ease-out forwards}
+@keyframes clapz{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}12%{transform:translate(-50%,-50%) scale(1.25);opacity:1}25%{transform:translate(-50%,-50%) scale(.85)}38%{transform:translate(-50%,-50%) scale(1.25)}51%{transform:translate(-50%,-50%) scale(.85)}64%{transform:translate(-50%,-50%) scale(1.25)}100%{transform:translate(-50%,-62%) scale(1);opacity:0}}
+@media (prefers-reduced-motion:reduce){.clapfx{animation:none}}
+.phb{height:52px;min-width:60px;padding:0 10px;flex:none;border-radius:28px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;box-shadow:0 4px 0 rgba(35,31,77,.13);border:3px solid transparent}
+.phb b{font-size:22px;font-weight:900}.phb small{font-size:12px;font-weight:800;opacity:.65;margin-top:2px}
+.phb[aria-pressed=true]{background:#ffc933;border-color:#231f4d}
+.phb[hidden]{display:none}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:200}
+@media (prefers-reduced-motion:reduce){.hero .mas,.mascot.is-happy,.mascot.is-try,#reward .emo,#reward .sr svg,.bub{animation:none}}
+</style>
+</head>
+<body>
+
+<!-- 1. HOME -->
+<div id="home" class="page">
+  <div class="bar">
+    <span class="stars"><svg viewBox="0 0 100 100"><use href="#star-on"/></svg><span id="starsH">0</span></span>
+    <button class="rb" id="musicH" aria-label="Music on or off"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5" fill="#ffc933"/><circle cx="16.5" cy="16" r="2.5" fill="#ffc933"/><path class="off-slash" d="M3 3l18 18"/></svg></button>
+  </div>
+  <div class="hero">
+    <svg class="mas" viewBox="0 0 100 100" aria-hidden="true"><use href="#star-face"/></svg>
+    <h1>Little Letters</h1>
+    <p>Pick something to learn</p>
+  </div>
+  <div id="cards"></div>
+</div>
+
+<!-- 2. LANGUAGE PAGE -->
+<div id="lang" class="page" hidden>
+  <div class="bar">
+    <button class="rb" id="backL" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="ttl" id="ttl"></div>
+    <button class="rb" id="gear" aria-label="Settings for grown-ups"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button>
+  </div>
+  <div class="pills" id="pills" role="group" aria-label="Letter set"></div>
+  <div class="grid" id="grid"></div>
+  <div class="dock">
+    <button class="pop-btn" id="gameBtn" aria-label="Play Sound Pop"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M8 10a5 5 0 0 1 3-2"/></svg></button>
+    <button class="go" id="startBtn"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>Start</button>
+  </div>
+</div>
+
+<!-- 3. BOARD -->
+<div class="screen" id="act" hidden>
+  <div class="sbar">
+    <button class="rb" id="lockBtn" aria-label="Grown-ups: press and hold to unlock"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
+    <button class="rb" id="backBtn" aria-label="Back" hidden><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="pips" id="pips"><button class="pip" data-s="trace">Trace</button><button class="pip" data-s="write">Write</button></div>
+    <button class="phb" id="phBtn" aria-pressed="false" hidden><b>a</b><small>ay</small></button>
+    <span class="stars"><svg viewBox="0 0 100 100"><use href="#star-on"/></svg><span id="starsA">0</span></span>
+  </div>
+  <div id="cap"></div>
+  <svg class="mascot" id="mascot" viewBox="0 0 100 100" aria-hidden="true">
+    <use href="#star-body"/>
+    <g class="idle"><circle cx="41" cy="50" r="4.5" fill="#231f4d"/><circle cx="59" cy="50" r="4.5" fill="#231f4d"/><path d="M42 60q8 8 16 0" fill="none" stroke="#231f4d" stroke-width="3.5" stroke-linecap="round"/></g>
+    <g class="happy"><path d="M35 52q5-8 11 0M54 52q5-8 11 0" fill="none" stroke="#231f4d" stroke-width="3.5" stroke-linecap="round"/><path d="M40 59q10 17 20 0z" fill="#c2334d"/></g>
+    <g class="try"><circle cx="41" cy="50" r="4.5" fill="#231f4d"/><circle cx="59" cy="50" r="4.5" fill="#231f4d"/><path d="M43 65q7-5 14 0" fill="none" stroke="#231f4d" stroke-width="3.5" stroke-linecap="round"/></g>
+    <circle cx="32" cy="60" r="5" fill="#ff8aa1" opacity=".6"/><circle cx="68" cy="60" r="5" fill="#ff8aa1" opacity=".6"/>
+  </svg>
+  <div id="board">
+    <canvas id="cGuide"></canvas>
+    <canvas id="cDemo"></canvas>
+    <canvas id="cInk"></canvas>
+    <div id="reward" hidden></div>
+  </div>
+  <div class="meter" id="meter"><i id="meterFill"></i></div>
+  <div class="tools">
+    <button class="rb" id="prevBtn" aria-label="Previous letter"><svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6M19 6v12"/></svg></button>
+    <button class="rb" id="hearBtn" aria-label="Hear the letter"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="#ffc933"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>
+    <button class="rb" id="showBtn" aria-label="Show me how to write it"><svg viewBox="0 0 24 24"><path d="M5 18c4-1 3-9 7-9s2 8 7 7"/><circle cx="19" cy="16" r="2" fill="#ff9f1c"/></svg></button>
+    <button class="rb" id="clearBtn" aria-label="Start again"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/></svg></button>
+    <button class="rb okb" id="doneBtn" aria-label="I am done"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button>
+    <button class="rb" id="nextBtn" aria-label="Next letter"><svg viewBox="0 0 24 24"><path d="M10 6l6 6-6 6M5 6v12"/></svg></button>
+  </div>
+</div>
+
+<!-- sound pop -->
+<div class="screen" id="game" hidden>
+  <div class="sbar">
+    <button class="rb" id="gLock" aria-label="Grown-ups: press and hold to unlock"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
+    <div class="dots" id="gDots"></div>
+    <span class="stars"><svg viewBox="0 0 100 100"><use href="#star-on"/></svg><span id="starsG">0</span></span>
+  </div>
+  <button class="rb hearbig" id="gHear" aria-label="Hear the sound again"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>
+  <div id="gsay">Which one did you hear?</div>
+  <div id="bubbles"></div>
+</div>
+
+<div class="screen" id="mg" hidden>
+  <div class="sbar">
+    <button class="rb" id="mLock" aria-label="Grown-ups: press and hold to unlock"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
+    <div class="dots" id="mDots"></div>
+    <span class="stars"><svg viewBox="0 0 100 100"><use href="#star-on"/></svg><span id="starsM">0</span></span>
+  </div>
+  <button class="rb hearbig" id="mHear" aria-label="Hear it again"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>
+  <div id="msay"></div>
+  <div id="marea"></div>
+</div>
+
+<!-- settings sheet -->
+<div class="modal" id="sheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="Settings for grown-ups">
+    <h3>For grown-ups</h3>
+    <div><div class="lbl">Practice</div>
+      <div class="seg" id="modes"><button data-m="trace" aria-pressed="false">Trace</button><button data-m="write" aria-pressed="false">Write</button><button data-m="both" aria-pressed="true">Trace + write</button></div></div>
+    <div><div class="lbl">Checking</div>
+      <div class="seg" id="levels"><button data-l="gentle" aria-pressed="false">Gentle</button><button data-l="normal" aria-pressed="true">Normal</button><button data-l="strict" aria-pressed="false">Strict</button></div></div>
+    <button class="sw" id="swLock" aria-pressed="true"><span>Toddler lock<small>Screen stays on the letter until it is finished</small></span><i></i></button>
+    <button class="sw" id="swRec" aria-pressed="true"><span>Recorded voices<small>Turn off to use this phone's own voice instead</small></span><i></i></button>
+    <button class="sw" id="swMusic" aria-pressed="true"><span>Background music</span><i></i></button>
+    <div><div class="lbl">Voice</div>
+      <div class="vrow"><select id="voiceSel" aria-label="Voice"></select><button class="btn" id="voiceTest">Test</button></div>
+      <p id="voiceNote" style="margin-top:6px;font-size:14px"></p></div>
+    <button class="btn pri" id="sheetClose">Done</button>
+  </div>
+</div>
+<div class="modal mid" id="gate" hidden></div>
+<canvas id="fx"></canvas>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="star-body" viewBox="0 0 100 100"><polygon points="50,6 62,36 94,38 69,58 78,90 50,72 22,90 31,58 6,38 38,36" fill="#ffc933" stroke="#f2a900" stroke-width="6" stroke-linejoin="round"/></symbol>
+    <symbol id="star-on" viewBox="0 0 100 100"><use href="#star-body"/></symbol>
+    <symbol id="star-off" viewBox="0 0 100 100"><polygon points="50,6 62,36 94,38 69,58 78,90 50,72 22,90 31,58 6,38 38,36" fill="#eee9fb" stroke="#cfc6ee" stroke-width="6" stroke-linejoin="round"/></symbol>
+    <symbol id="star-face" viewBox="0 0 100 100"><use href="#star-body"/><circle cx="41" cy="50" r="4.5" fill="#231f4d"/><circle cx="59" cy="50" r="4.5" fill="#231f4d"/><path d="M42 60q8 8 16 0" fill="none" stroke="#231f4d" stroke-width="3.5" stroke-linecap="round"/><circle cx="32" cy="60" r="5" fill="#ff8aa1" opacity=".6"/><circle cx="68" cy="60" r="5" fill="#ff8aa1" opacity=".6"/></symbol>
+  </defs>
+</svg>
+
+<script>
+"use strict";
+/* =========================================================
+   STROKE DATA  (0..100 box, y down; every stroke is a list of [x,y])
+   latin = hand-authored; ta / hi = traced from Noto Sans glyph outlines
+   ========================================================= */
+const ST = {"play":{"circle":[[[50.0,16.0],[46.44603224889978,16.18625555747871],[42.93100251219619,16.742981575050607],[39.49342219125179,17.664078445964783],[36.1709541354228,18.93945444015157],[33.0,20.555136271329083],[30.015301422055913,22.49342219125179],[27.249559383798818,24.733075933768596],[24.7330759337686,27.249559383798818],[22.49342219125179,30.015301422055913],[20.555136271329086,33.0],[18.93945444015157,36.17095413542279],[17.664078445964783,39.49342219125179],[16.742981575050607,42.93100251219619],[16.18625555747871,46.44603224889978],[16.0,49.99999999999999],[16.186255557478702,53.55396775110022],[16.742981575050607,57.06899748780382],[17.664078445964776,60.50657780874821],[18.939454440151568,63.8290458645772],[20.555136271329083,67.0],[22.49342219125179,69.98469857794409],[24.73307593376859,72.75044061620116],[27.249559383798815,75.2669240662314],[30.01530142205591,77.5065778087482],[33.0,79.44486372867092],[36.1709541354228,81.06054555984844],[39.49342219125178,82.33592155403522],[42.93100251219619,83.2570184249494],[46.44603224889979,83.8137444425213],[49.99999999999998,84.0],[53.5539677511002,83.8137444425213],[57.068997487803806,83.2570184249494],[60.506577808748204,82.33592155403522],[63.82904586457721,81.06054555984844],[66.99999999999999,79.44486372867092],[69.98469857794409,77.50657780874822],[72.75044061620119,75.26692406623141],[75.2669240662314,72.75044061620119],[77.5065778087482,69.98469857794409],[79.4448637286709,67.00000000000001],[81.06054555984842,63.82904586457723],[82.33592155403522,60.50657780874822],[83.2570184249494,57.068997487803834],[83.81374444252128,53.553967751100245],[84.0,50.00000000000001],[83.8137444425213,46.4460322488998],[83.2570184249494,42.93100251219618],[82.33592155403522,39.493422191251796],[81.06054555984844,36.170954135422804],[79.44486372867091,33.0],[77.50657780874822,30.01530142205592],[75.2669240662314,27.24955938379881],[72.75044061620117,24.733075933768596],[69.9846985779441,22.493422191251792],[66.99999999999999,20.55513627132908],[63.8290458645772,18.939454440151568],[60.50657780874822,17.664078445964783],[57.068997487803806,16.742981575050607],[53.55396775110022,16.18625555747871],[50.000000000000036,16.0]]],"oval":[[[50.0,24.0],[45.818861469293864,24.142430720424894],[41.68353236728963,24.568162380921052],[37.6393202250021,25.27253057632601],[33.730534276967994,26.247818101292378],[30.000000000000004,27.483339501604593],[26.488589908301073,28.965558146251368],[23.23477574564567,30.67823453758775],[20.274206980904236,32.602604234669684],[17.639320225002102,34.7175834403957],[15.358983848622458,37.0],[13.458181694295966,39.42484728002919],[11.957739348193861,41.96555814625137],[10.874095970647772,44.59429603873826],[10.219124185269067,47.28225995504101],[10.0,49.99999999999999],[10.219124185269067,52.71774004495899],[10.874095970647772,55.40570396126174],[11.957739348193854,58.03444185374863],[13.45818169429596,60.5751527199708],[15.35898384862245,62.99999999999999],[17.639320225002102,65.2824165596043],[20.27420698090422,67.3973957653303],[23.234775745645667,69.32176546241224],[26.48858990830107,71.03444185374863],[30.000000000000004,72.51666049839541],[33.730534276968,73.75218189870762],[37.6393202250021,74.727469423674],[41.68353236728963,75.43183761907895],[45.81886146929387,75.8575692795751],[49.99999999999998,76.0],[54.18113853070612,75.8575692795751],[58.31646763271036,75.43183761907895],[62.36067977499789,74.727469423674],[66.26946572303201,73.75218189870762],[69.99999999999999,72.51666049839541],[73.51141009169892,71.03444185374863],[76.76522425435434,69.32176546241226],[79.72579301909576,67.39739576533032],[82.36067977499789,65.2824165596043],[84.64101615137753,63.000000000000014],[86.54181830570403,60.57515271997082],[88.04226065180615,58.03444185374864],[89.12590402935223,55.40570396126176],[89.78087581473093,52.71774004495901],[90.0,50.00000000000001],[89.78087581473093,47.28225995504102],[89.12590402935223,44.59429603873826],[88.04226065180615,41.96555814625137],[86.54181830570404,39.424847280029205],[84.64101615137754,37.0],[82.3606797749979,34.7175834403957],[79.72579301909576,32.602604234669684],[76.76522425435432,30.67823453758775],[73.51141009169893,28.965558146251368],[69.99999999999999,27.48333950160459],[66.269465723032,26.247818101292374],[62.360679774997905,25.27253057632601],[58.316467632710356,24.568162380921052],[54.181138530706136,24.142430720424894],[50.00000000000004,24.0]]],"square":[[[22.0,22.0],[25.1,22.0],[28.2,22.0],[31.3,22.0],[34.4,22.0],[37.6,22.0],[40.7,22.0],[43.8,22.0],[46.9,22.0],[50.0,22.0],[53.1,22.0],[56.2,22.0],[59.3,22.0],[62.4,22.0],[65.6,22.0],[68.7,22.0],[71.8,22.0],[74.9,22.0],[78.0,22.0],[78.0,25.1],[78.0,28.2],[78.0,31.3],[78.0,34.4],[78.0,37.6],[78.0,40.7],[78.0,43.8],[78.0,46.9],[78.0,50.0],[78.0,53.1],[78.0,56.2],[78.0,59.3],[78.0,62.4],[78.0,65.6],[78.0,68.7],[78.0,71.8],[78.0,74.9],[78.0,78.0],[74.9,78.0],[71.8,78.0],[68.7,78.0],[65.6,78.0],[62.4,78.0],[59.3,78.0],[56.2,78.0],[53.1,78.0],[50.0,78.0],[46.9,78.0],[43.8,78.0],[40.7,78.0],[37.6,78.0],[34.4,78.0],[31.3,78.0],[28.2,78.0],[25.1,78.0],[22.0,78.0],[22.0,74.9],[22.0,71.8],[22.0,68.7],[22.0,65.6],[22.0,62.4],[22.0,59.3],[22.0,56.2],[22.0,53.1],[22.0,50.0],[22.0,46.9],[22.0,43.8],[22.0,40.7],[22.0,37.6],[22.0,34.4],[22.0,31.3],[22.0,28.2],[22.0,25.1],[22,22]]],"rectangle":[[[14.0,30.0],[17.0,30.0],[20.0,30.0],[23.0,30.0],[26.0,30.0],[29.0,30.0],[32.0,30.0],[35.0,30.0],[38.0,30.0],[41.0,30.0],[44.0,30.0],[47.0,30.0],[50.0,30.0],[53.0,30.0],[56.0,30.0],[59.0,30.0],[62.0,30.0],[65.0,30.0],[68.0,30.0],[71.0,30.0],[74.0,30.0],[77.0,30.0],[80.0,30.0],[83.0,30.0],[86.0,30.0],[86.0,33.1],[86.0,36.2],[86.0,39.2],[86.0,42.3],[86.0,45.4],[86.0,48.5],[86.0,51.5],[86.0,54.6],[86.0,57.7],[86.0,60.8],[86.0,63.8],[86.0,66.9],[86.0,70.0],[83.0,70.0],[80.0,70.0],[77.0,70.0],[74.0,70.0],[71.0,70.0],[68.0,70.0],[65.0,70.0],[62.0,70.0],[59.0,70.0],[56.0,70.0],[53.0,70.0],[50.0,70.0],[47.0,70.0],[44.0,70.0],[41.0,70.0],[38.0,70.0],[35.0,70.0],[32.0,70.0],[29.0,70.0],[26.0,70.0],[23.0,70.0],[20.0,70.0],[17.0,70.0],[14.0,70.0],[14.0,66.9],[14.0,63.8],[14.0,60.8],[14.0,57.7],[14.0,54.6],[14.0,51.5],[14.0,48.5],[14.0,45.4],[14.0,42.3],[14.0,39.2],[14.0,36.2],[14.0,33.1],[14,30]]],"triangle":[[[50.0,18.0],[48.5,20.7],[47.1,23.5],[45.6,26.2],[44.2,28.9],[42.7,31.6],[41.3,34.4],[39.8,37.1],[38.4,39.8],[36.9,42.5],[35.5,45.3],[34.0,48.0],[32.5,50.7],[31.1,53.5],[29.6,56.2],[28.2,58.9],[26.7,61.6],[25.3,64.4],[23.8,67.1],[22.4,69.8],[20.9,72.5],[19.5,75.3],[18.0,78.0],[21.0,78.0],[24.1,78.0],[27.1,78.0],[30.2,78.0],[33.2,78.0],[36.3,78.0],[39.3,78.0],[42.4,78.0],[45.4,78.0],[48.5,78.0],[51.5,78.0],[54.6,78.0],[57.6,78.0],[60.7,78.0],[63.7,78.0],[66.8,78.0],[69.8,78.0],[72.9,78.0],[75.9,78.0],[79.0,78.0],[82.0,78.0],[80.5,75.3],[79.1,72.5],[77.6,69.8],[76.2,67.1],[74.7,64.4],[73.3,61.6],[71.8,58.9],[70.4,56.2],[68.9,53.5],[67.5,50.7],[66.0,48.0],[64.5,45.3],[63.1,42.5],[61.6,39.8],[60.2,37.1],[58.7,34.4],[57.3,31.6],[55.8,28.9],[54.4,26.2],[52.9,23.5],[51.5,20.7],[50,18]]],"diamond":[[[50.0,14.0],[48.0,16.4],[46.0,18.8],[44.0,21.2],[42.0,23.6],[40.0,26.0],[38.0,28.4],[36.0,30.8],[34.0,33.2],[32.0,35.6],[30.0,38.0],[28.0,40.4],[26.0,42.8],[24.0,45.2],[22.0,47.6],[20.0,50.0],[22.0,52.4],[24.0,54.8],[26.0,57.2],[28.0,59.6],[30.0,62.0],[32.0,64.4],[34.0,66.8],[36.0,69.2],[38.0,71.6],[40.0,74.0],[42.0,76.4],[44.0,78.8],[46.0,81.2],[48.0,83.6],[50.0,86.0],[52.0,83.6],[54.0,81.2],[56.0,78.8],[58.0,76.4],[60.0,74.0],[62.0,71.6],[64.0,69.2],[66.0,66.8],[68.0,64.4],[70.0,62.0],[72.0,59.6],[74.0,57.2],[76.0,54.8],[78.0,52.4],[80.0,50.0],[78.0,47.6],[76.0,45.2],[74.0,42.8],[72.0,40.4],[70.0,38.0],[68.0,35.6],[66.0,33.2],[64.0,30.8],[62.0,28.4],[60.0,26.0],[58.0,23.6],[56.0,21.2],[54.0,18.8],[52.0,16.4],[50,14]]],"star":[[[50.0,16.0],[51.0,19.0],[51.9,21.9],[52.9,24.9],[53.8,27.8],[54.8,30.8],[55.8,33.8],[56.7,36.7],[57.7,39.7],[58.7,42.6],[59.6,45.6],[60.6,48.6],[61.5,51.5],[62.5,54.5],[63.5,57.4],[64.4,60.4],[65.4,63.4],[66.4,66.3],[67.3,69.3],[68.3,72.2],[69.2,75.2],[70.2,78.2],[71.2,81.1],[68.6,79.3],[66.1,77.5],[63.6,75.6],[61.1,73.8],[58.6,72.0],[56.1,70.1],[53.5,68.3],[51.0,66.5],[48.5,64.7],[46.0,62.8],[43.5,61.0],[40.9,59.2],[38.4,57.3],[35.9,55.5],[33.4,53.7],[30.9,51.9],[28.4,50.0],[25.8,48.2],[23.3,46.4],[20.8,44.5],[18.3,42.7],[15.8,40.9],[18.9,40.9],[22.0,40.9],[25.1,40.9],[28.2,40.9],[31.3,40.9],[34.4,40.9],[37.5,40.9],[40.7,40.9],[43.8,40.9],[46.9,40.9],[50.0,40.9],[53.1,40.9],[56.2,40.9],[59.3,40.9],[62.5,40.9],[65.6,40.9],[68.7,40.9],[71.8,40.9],[74.9,40.9],[78.0,40.9],[81.1,40.9],[84.2,40.9],[81.7,42.7],[79.2,44.5],[76.7,46.4],[74.2,48.2],[71.6,50.0],[69.1,51.9],[66.6,53.7],[64.1,55.5],[61.6,57.3],[59.1,59.2],[56.5,61.0],[54.0,62.8],[51.5,64.7],[49.0,66.5],[46.5,68.3],[43.9,70.1],[41.4,72.0],[38.9,73.8],[36.4,75.6],[33.9,77.5],[31.4,79.3],[28.8,81.1],[29.8,78.2],[30.8,75.2],[31.7,72.2],[32.7,69.3],[33.6,66.3],[34.6,63.4],[35.6,60.4],[36.5,57.4],[37.5,54.5],[38.5,51.5],[39.4,48.6],[40.4,45.6],[41.3,42.6],[42.3,39.7],[43.3,36.7],[44.2,33.8],[45.2,30.8],[46.2,27.8],[47.1,24.9],[48.1,21.9],[49.0,19.0],[50.0,16.0]]],"heart":[[[50.0,35.25],[50.00851609841905,35.076674954120364],[50.06772627287082,34.56476133180692],[50.226327479492326,33.73806119404655],[50.52909397786653,32.63499016404321],[51.0150923032491,31.30676618184492],[51.71610080805692,29.815010534921385],[52.655290536672645,28.228888461822738],[53.84621492734112,26.62194009590937],[55.292144879153604,25.068767384257022],[56.98577346900748,23.641748083032496],[58.90930148713896,22.40794375291612],[61.03490144508838,21.426355184766177],[63.32554427563369,20.745656752591017],[65.73616006634062,20.40251218587923],[68.2150923032491,20.420539950919395],[70.70579466929897,20.809958902400577],[73.14871081308378,21.56790635372637],[75.48327098324106,22.679383491745384],[77.6499352433765,24.118749299067215],[79.59221129013022,25.8516557797834],[81.25857575294282,27.83729589698226],[82.6042312281175,30.03082236457664],[83.59263707255248,32.3857909252951],[84.19675994971612,34.85648608373299],[84.4,37.4],[84.19675994971612,39.97795543085885],[83.59263707255249,42.55778983462793],[82.6042312281175,45.11354828673802],[81.25857575294282,47.626165700484364],[79.59221129013024,50.08325191696749],[77.64993524337652,52.47842444534847],[75.48327098324106,54.810261075939174],[73.14871081308377,57.080966600495394],[70.70579466929897,59.294863173031004],[68.2150923032491,61.45682159420696],[65.73616006634062,63.57075066120821],[63.32554427563368,65.6382538618765],[61.03490144508839,67.6575477694618],[58.909301487138976,69.62271562135749],[56.98577346900749,71.5233442202166],[55.29214487915361,73.34456422847266],[53.846214927341116,75.06748504240925],[52.65529053667265,76.66998766505546],[51.71610080805693,78.127814188615],[51.0150923032491,79.41587227302873],[50.52909397786653,80.50965867530954],[50.226327479492326,81.38669835046292],[50.06772627287082,82.02789535664726],[50.00851609841905,82.41869871699402],[50.0,82.55],[49.99148390158095,82.41869871699402],[49.93227372712918,82.02789535664726],[49.773672520507674,81.38669835046291],[49.47090602213347,80.50965867530955],[48.98490769675091,79.41587227302873],[48.28389919194308,78.12781418861502],[47.34470946332736,76.66998766505549],[46.15378507265888,75.06748504240925],[44.7078551208464,73.34456422847269],[43.01422653099253,71.52334422021661],[41.09069851286104,69.62271562135749],[38.965098554911634,67.65754776946183],[36.67445572436631,65.63825386187649],[34.26383993365938,63.5707506612082],[31.784907696750913,61.456821594206964],[29.29420533070101,59.29486317303098],[26.851289186916226,57.08096660049539],[24.516729016758923,54.81026107593915],[22.350064756623485,52.47842444534847],[20.407788709869774,50.08325191696751],[18.741424247057175,47.62616570048434],[17.3957687718825,45.113548286738016],[16.407362927447522,42.557789834627954],[15.803240050283875,39.97795543085884],[15.600000000000001,37.400000000000006],[15.803240050283875,34.85648608373302],[16.407362927447508,32.38579092529511],[17.3957687718825,30.030822364576665],[18.741424247057182,27.83729589698225],[20.407788709869763,25.851655779783403],[22.350064756623475,24.11874929906723],[24.516729016758916,22.6793834917454],[26.851289186916244,21.567906353726364],[29.29420533070104,20.809958902400577],[31.784907696750896,20.42053995091939],[34.26383993365937,20.402512185879228],[36.67445572436628,20.745656752590996],[38.965098554911606,21.426355184766173],[41.09069851286104,22.407943752916115],[43.0142265309925,23.641748083032486],[44.70785512084638,25.068767384257008],[46.15378507265886,26.621940095909345],[47.34470946332735,28.22888846182273],[48.28389919194308,29.815010534921377],[48.9849076967509,31.306766181844914],[49.47090602213346,32.63499016404319],[49.773672520507674,33.73806119404655],[49.93227372712918,34.56476133180691],[49.99148390158095,35.076674954120364],[50.0,35.25]]],"down":[[[50.0,15.0],[50.0,18.0],[50.0,21.1],[50.0,24.1],[50.0,27.2],[50.0,30.2],[50.0,33.3],[50.0,36.3],[50.0,39.3],[50.0,42.4],[50.0,45.4],[50.0,48.5],[50.0,51.5],[50.0,54.6],[50.0,57.6],[50.0,60.7],[50.0,63.7],[50.0,66.7],[50.0,69.8],[50.0,72.8],[50.0,75.9],[50.0,78.9],[50.0,82.0],[50,85]]],"across":[[[15.0,50.0],[18.0,50.0],[21.1,50.0],[24.1,50.0],[27.2,50.0],[30.2,50.0],[33.3,50.0],[36.3,50.0],[39.3,50.0],[42.4,50.0],[45.4,50.0],[48.5,50.0],[51.5,50.0],[54.6,50.0],[57.6,50.0],[60.7,50.0],[63.7,50.0],[66.7,50.0],[69.8,50.0],[72.8,50.0],[75.9,50.0],[78.9,50.0],[82.0,50.0],[85,50]]],"slant":[[[22.0,20.0],[24.1,22.2],[26.1,24.4],[28.2,26.7],[30.3,28.9],[32.4,31.1],[34.4,33.3],[36.5,35.6],[38.6,37.8],[40.7,40.0],[42.7,42.2],[44.8,44.4],[46.9,46.7],[49.0,48.9],[51.0,51.1],[53.1,53.3],[55.2,55.6],[57.3,57.8],[59.3,60.0],[61.4,62.2],[63.5,64.4],[65.6,66.7],[67.6,68.9],[69.7,71.1],[71.8,73.3],[73.9,75.6],[75.9,77.8],[78,80]]],"zigzag":[[[12.0,70.0],[13.3,67.2],[14.7,64.4],[16.0,61.6],[17.3,58.8],[18.7,56.0],[20.0,53.2],[21.3,50.4],[22.7,47.6],[24.0,44.8],[25.3,42.0],[26.7,39.2],[28.0,36.4],[29.3,33.6],[30.7,30.8],[32.0,28.0],[33.2,30.8],[34.4,33.6],[35.6,36.4],[36.8,39.2],[38.0,42.0],[39.2,44.8],[40.4,47.6],[41.6,50.4],[42.8,53.2],[44.0,56.0],[45.2,58.8],[46.4,61.6],[47.6,64.4],[48.8,67.2],[50.0,70.0],[51.2,67.2],[52.4,64.4],[53.6,61.6],[54.8,58.8],[56.0,56.0],[57.2,53.2],[58.4,50.4],[59.6,47.6],[60.8,44.8],[62.0,42.0],[63.2,39.2],[64.4,36.4],[65.6,33.6],[66.8,30.8],[68.0,28.0],[69.3,30.8],[70.7,33.6],[72.0,36.4],[73.3,39.2],[74.7,42.0],[76.0,44.8],[77.3,47.6],[78.7,50.4],[80.0,53.2],[81.3,56.0],[82.7,58.8],[84.0,61.6],[85.3,64.4],[86.7,67.2],[88,70]]],"wave":[[[10.0,50.0],[11.3,46.3],[12.7,42.7],[14.0,39.4],[15.3,36.6],[16.7,34.4],[18.0,32.9],[19.3,32.1],[20.7,32.1],[22.0,32.9],[23.3,34.4],[24.7,36.6],[26.0,39.4],[27.3,42.7],[28.7,46.3],[30.0,50.0],[31.3,53.7],[32.7,57.3],[34.0,60.6],[35.3,63.4],[36.7,65.6],[38.0,67.1],[39.3,67.9],[40.7,67.9],[42.0,67.1],[43.3,65.6],[44.7,63.4],[46.0,60.6],[47.3,57.3],[48.7,53.7],[50.0,50.0],[51.3,46.3],[52.7,42.7],[54.0,39.4],[55.3,36.6],[56.7,34.4],[58.0,32.9],[59.3,32.1],[60.7,32.1],[62.0,32.9],[63.3,34.4],[64.7,36.6],[66.0,39.4],[67.3,42.7],[68.7,46.3],[70.0,50.0],[71.3,53.7],[72.7,57.3],[74.0,60.6],[75.3,63.4],[76.7,65.6],[78.0,67.1],[79.3,67.9],[80.7,67.9],[82.0,67.1],[83.3,65.6],[84.7,63.4],[86.0,60.6],[87.3,57.3],[88.7,53.7],[90.0,50.0]]],"spiral":[[[50.0,46.0],[49.4,45.7],[48.7,45.5],[48.0,45.4],[47.2,45.5],[46.4,45.7],[45.5,46.0],[44.7,46.5],[44.0,47.1],[43.3,47.8],[42.8,48.7],[42.3,49.7],[42.0,50.8],[41.9,52.0],[42.0,53.2],[42.2,54.5],[42.6,55.7],[43.3,57.0],[44.1,58.1],[45.1,59.1],[46.4,60.0],[47.7,60.8],[49.2,61.3],[50.8,61.6],[52.5,61.7],[54.2,61.6],[55.9,61.2],[57.6,60.5],[59.3,59.6],[60.8,58.4],[62.1,57.0],[63.3,55.4],[64.2,53.5],[64.9,51.6],[65.3,49.5],[65.4,47.3],[65.2,45.1],[64.7,42.8],[63.8,40.7],[62.6,38.6],[61.1,36.7],[59.4,35.0],[57.3,33.6],[55.1,32.4],[52.6,31.5],[50.0,31.0],[47.3,30.9],[44.6,31.1],[41.9,31.7],[39.2,32.8],[36.7,34.2],[34.4,35.9],[32.3,38.1],[30.5,40.5],[29.1,43.2],[28.0,46.1],[27.3,49.2],[27.1,52.4],[27.4,55.6],[28.1,58.9],[29.2,62.0],[30.8,65.0],[32.9,67.7],[35.3,70.2],[38.1,72.4],[41.2,74.1],[44.6,75.4],[48.2,76.3],[51.9,76.6],[55.6,76.4],[59.3,75.7],[63.0,74.4],[66.5,72.7],[69.7,70.4],[72.6,67.6],[75.1,64.5],[77.2,61.0],[78.8,57.2],[79.8,53.1],[80.3,48.9],[80.2,44.7],[79.5,40.4],[78.2,36.3],[76.3,32.3],[73.8,28.6],[70.8,25.2],[67.3,22.3],[63.4,19.9],[59.2,18.0],[54.7,16.7],[50.0,16.0]]]},"latin":{"A":[[[50,18],[24,82]],[[50,18],[76,82]],[[35,58],[65,58]]],"B":[[[28,18],[28,82]],[[28,18],[48,18],[49.8,18.1],[51.6,18.3],[53.4,18.7],[55.1,19.3],[56.7,20.0],[58.3,20.9],[59.7,21.9],[61.0,23.0],[62.2,24.2],[63.3,25.5],[64.2,27.0],[64.9,28.4],[65.4,30.0],[65.8,31.6],[66.0,33.2],[66.0,34.8],[65.8,36.4],[65.4,38.0],[64.9,39.6],[64.2,41.0],[63.3,42.5],[62.2,43.8],[61.0,45.0],[59.7,46.1],[58.3,47.1],[56.7,48.0],[55.1,48.7],[53.4,49.3],[51.6,49.7],[49.8,49.9],[48.0,50.0],[28,50]],[[28,50],[50,50],[52.0,50.1],[54.0,50.3],[56.0,50.7],[57.9,51.3],[59.7,52.0],[61.4,52.9],[63.0,53.9],[64.5,55.0],[65.8,56.2],[67.0,57.5],[68.0,59.0],[68.8,60.4],[69.4,62.0],[69.8,63.6],[70.0,65.2],[70.0,66.8],[69.8,68.4],[69.4,70.0],[68.8,71.6],[68.0,73.0],[67.0,74.5],[65.8,75.8],[64.5,77.0],[63.0,78.1],[61.4,79.1],[59.7,80.0],[57.9,80.7],[56.0,81.3],[54.0,81.7],[52.0,81.9],[50.0,82.0],[28,82]]],"C":[[[73.8,27.4],[71.7,25.2],[69.4,23.2],[66.9,21.6],[64.3,20.2],[61.6,19.2],[58.8,18.5],[55.9,18.1],[53.0,18.0],[50.2,18.3],[47.4,18.9],[44.6,19.8],[42.0,21.1],[39.5,22.7],[37.1,24.5],[34.9,26.6],[32.9,29.0],[31.1,31.5],[29.6,34.3],[28.3,37.3],[27.3,40.3],[26.6,43.5],[26.1,46.7],[26.0,50.0],[26.1,53.3],[26.6,56.5],[27.3,59.7],[28.3,62.7],[29.6,65.7],[31.1,68.5],[32.9,71.0],[34.9,73.4],[37.1,75.5],[39.5,77.3],[42.0,78.9],[44.6,80.2],[47.4,81.1],[50.2,81.7],[53.0,82.0],[55.9,81.9],[58.8,81.5],[61.6,80.8],[64.3,79.8],[66.9,78.4],[69.4,76.8],[71.7,74.8],[73.8,72.6]]],"D":[[[28,18],[28,82]],[[28,18],[46,18],[49.0,18.2],[52.0,18.7],[55.0,19.5],[57.8,20.6],[60.6,22.0],[63.1,23.7],[65.5,25.7],[67.7,28.0],[69.7,30.4],[71.5,33.1],[72.9,35.9],[74.1,38.9],[75.0,42.0],[75.7,45.2],[76.0,48.4],[76.0,51.6],[75.7,54.8],[75.0,58.0],[74.1,61.1],[72.9,64.1],[71.5,66.9],[69.7,69.6],[67.7,72.0],[65.5,74.3],[63.1,76.3],[60.6,78.0],[57.8,79.4],[55.0,80.5],[52.0,81.3],[49.0,81.8],[46.0,82.0],[28,82]]],"E":[[[30,18],[30,82]],[[30,18],[72,18]],[[30,50],[64,50]],[[30,82],[72,82]]],"F":[[[30,18],[30,82]],[[30,18],[72,18]],[[30,50],[64,50]]],"G":[[[73.4,29.4],[71.5,27.0],[69.3,24.8],[66.9,22.9],[64.4,21.3],[61.7,20.0],[59.0,19.0],[56.1,18.4],[53.3,18.0],[50.4,18.1],[47.5,18.4],[44.7,19.1],[41.9,20.1],[39.3,21.5],[36.8,23.2],[34.4,25.1],[32.3,27.3],[30.3,29.7],[28.6,32.4],[27.1,35.3],[25.9,38.3],[25.0,41.4],[24.4,44.6],[24.1,47.9],[24.0,51.2],[24.3,54.5],[24.8,57.8],[25.7,60.9],[26.8,64.0],[28.2,66.9],[29.9,69.6],[31.8,72.1],[33.9,74.4],[36.2,76.4],[38.6,78.1],[41.2,79.5],[44.0,80.7],[46.8,81.4],[49.6,81.9],[52.5,82.0],[55.4,81.8],[58.3,81.2],[61.1,80.3],[63.8,79.0],[66.3,77.5],[68.7,75.7],[70.9,73.6],[73.0,71.2],[74.8,68.6],[76.3,65.8],[77.6,62.9],[78.7,59.8],[79.4,56.6],[79.9,53.3],[80.0,50.0]],[[80,50],[54,50]]],"H":[[[28,18],[28,82]],[[72,18],[72,82]],[[28,50],[72,50]]],"I":[[[50,18],[50,82]]],"J":[[[58,18],[58,66],[57.9,67.7],[57.7,69.3],[57.2,70.9],[56.7,72.4],[55.9,73.9],[55.0,75.3],[54.0,76.6],[52.8,77.8],[51.6,78.8],[50.2,79.8],[48.7,80.5],[47.2,81.1],[45.6,81.6],[44.0,81.9],[42.3,82.0],[40.7,81.9],[39.0,81.7],[37.4,81.3],[35.9,80.8],[34.4,80.1],[33.0,79.2],[31.6,78.2],[30.4,77.1],[29.4,75.8],[28.4,74.4],[27.6,73.0],[27.0,71.5]]],"K":[[[28,18],[28,82]],[[72,18],[28,54]],[[44,40],[72,82]]],"L":[[[30,18],[30,82]],[[30,82],[70,82]]],"M":[[[24,18],[24,82]],[[24,18],[50,62]],[[50,62],[76,18]],[[76,18],[76,82]]],"N":[[[26,18],[26,82]],[[26,18],[74,82]],[[74,82],[74,18]]],"O":[[[50.0,18.0],[47.1,18.2],[44.3,18.7],[41.5,19.5],[38.8,20.7],[36.2,22.2],[33.8,23.9],[31.5,26.0],[29.5,28.3],[27.6,30.8],[26.0,33.5],[24.6,36.4],[23.6,39.5],[22.7,42.6],[22.2,45.9],[22.0,49.2],[22.1,52.5],[22.5,55.7],[23.1,58.9],[24.1,62.1],[25.3,65.0],[26.8,67.9],[28.5,70.5],[30.5,72.9],[32.6,75.1],[35.0,77.0],[37.5,78.6],[40.1,79.9],[42.9,80.9],[45.7,81.6],[48.6,82.0],[51.4,82.0],[54.3,81.6],[57.1,80.9],[59.9,79.9],[62.5,78.6],[65.0,77.0],[67.4,75.1],[69.5,72.9],[71.5,70.5],[73.2,67.9],[74.7,65.0],[75.9,62.1],[76.9,58.9],[77.5,55.7],[77.9,52.5],[78.0,49.2],[77.8,45.9],[77.3,42.6],[76.4,39.5],[75.4,36.4],[74.0,33.5],[72.4,30.8],[70.5,28.3],[68.5,26.0],[66.2,23.9],[63.8,22.2],[61.2,20.7],[58.5,19.5],[55.7,18.7],[52.9,18.2],[50.0,18.0]]],"P":[[[28,18],[28,82]],[[28,18],[48,18],[50.0,18.1],[52.0,18.4],[54.0,18.8],[55.9,19.5],[57.7,20.3],[59.4,21.2],[61.0,22.3],[62.5,23.6],[63.8,25.0],[65.0,26.5],[66.0,28.1],[66.8,29.7],[67.4,31.5],[67.8,33.3],[68.0,35.1],[68.0,36.9],[67.8,38.7],[67.4,40.5],[66.8,42.3],[66.0,43.9],[65.0,45.5],[63.8,47.0],[62.5,48.4],[61.0,49.7],[59.4,50.8],[57.7,51.7],[55.9,52.5],[54.0,53.2],[52.0,53.6],[50.0,53.9],[48.0,54.0],[28,54]]],"Q":[[[50.0,18.0],[47.1,18.2],[44.3,18.7],[41.5,19.5],[38.8,20.7],[36.2,22.2],[33.8,23.9],[31.5,26.0],[29.5,28.3],[27.6,30.8],[26.0,33.5],[24.6,36.4],[23.6,39.5],[22.7,42.6],[22.2,45.9],[22.0,49.2],[22.1,52.5],[22.5,55.7],[23.1,58.9],[24.1,62.1],[25.3,65.0],[26.8,67.9],[28.5,70.5],[30.5,72.9],[32.6,75.1],[35.0,77.0],[37.5,78.6],[40.1,79.9],[42.9,80.9],[45.7,81.6],[48.6,82.0],[51.4,82.0],[54.3,81.6],[57.1,80.9],[59.9,79.9],[62.5,78.6],[65.0,77.0],[67.4,75.1],[69.5,72.9],[71.5,70.5],[73.2,67.9],[74.7,65.0],[75.9,62.1],[76.9,58.9],[77.5,55.7],[77.9,52.5],[78.0,49.2],[77.8,45.9],[77.3,42.6],[76.4,39.5],[75.4,36.4],[74.0,33.5],[72.4,30.8],[70.5,28.3],[68.5,26.0],[66.2,23.9],[63.8,22.2],[61.2,20.7],[58.5,19.5],[55.7,18.7],[52.9,18.2],[50.0,18.0]],[[56,62],[78,86]]],"R":[[[28,18],[28,82]],[[28,18],[48,18],[50.0,18.1],[52.0,18.3],[54.0,18.8],[55.9,19.4],[57.7,20.1],[59.4,21.0],[61.0,22.1],[62.5,23.3],[63.8,24.6],[65.0,26.0],[66.0,27.5],[66.8,29.1],[67.4,30.7],[67.8,32.4],[68.0,34.1],[68.0,35.9],[67.8,37.6],[67.4,39.3],[66.8,40.9],[66.0,42.5],[65.0,44.0],[63.8,45.4],[62.5,46.7],[61.0,47.9],[59.4,49.0],[57.7,49.9],[55.9,50.6],[54.0,51.2],[52.0,51.7],[50.0,51.9],[48.0,52.0],[28,52]],[[46,52],[74,82]]],"S":[[[68.0,24.8],[66.6,23.5],[65.1,22.3],[63.4,21.3],[61.5,20.4],[59.5,19.6],[57.4,18.9],[55.3,18.5],[53.1,18.2],[50.8,18.0],[48.6,18.0],[46.3,18.2],[44.1,18.6],[42.0,19.1],[39.9,19.8],[38.0,20.6],[36.2,21.6],[34.5,22.7],[33.0,23.9],[31.6,25.2],[30.5,26.6],[29.5,28.1],[28.8,29.7],[28.3,31.3],[28.1,32.9],[28.0,34.5],[28.2,36.2],[28.6,37.8],[29.3,39.3],[30.1,40.9],[31.2,42.3],[32.5,43.7],[33.9,44.9],[35.5,46.1],[37.3,47.1],[39.2,47.9],[41.2,48.7],[43.3,49.2],[45.5,49.7],[47.7,49.9],[50.0,50.0],[52.3,50.1],[54.5,50.3],[56.7,50.8],[58.8,51.3],[60.8,52.1],[62.7,52.9],[64.5,53.9],[66.1,55.1],[67.5,56.3],[68.8,57.7],[69.9,59.1],[70.7,60.7],[71.4,62.2],[71.8,63.8],[72.0,65.5],[71.9,67.1],[71.7,68.7],[71.2,70.3],[70.5,71.9],[69.5,73.4],[68.4,74.8],[67.0,76.1],[65.5,77.3],[63.8,78.4],[62.0,79.4],[60.1,80.2],[58.0,80.9],[55.9,81.4],[53.7,81.8],[51.4,82.0],[49.2,82.0],[46.9,81.8],[44.7,81.5],[42.6,81.1],[40.5,80.4],[38.5,79.6],[36.6,78.7],[34.9,77.7],[33.4,76.5],[32.0,75.2]]],"T":[[[24,18],[76,18]],[[50,18],[50,82]]],"U":[[[28,18],[28,56],[28.1,58.6],[28.5,61.2],[29.0,63.8],[29.8,66.3],[30.8,68.6],[31.9,70.9],[33.3,72.9],[34.8,74.8],[36.5,76.6],[38.4,78.1],[40.3,79.3],[42.4,80.4],[44.5,81.2],[46.7,81.7],[48.9,82.0],[51.1,82.0],[53.3,81.7],[55.5,81.2],[57.6,80.4],[59.7,79.3],[61.6,78.1],[63.5,76.6],[65.2,74.8],[66.7,72.9],[68.1,70.9],[69.2,68.6],[70.2,66.3],[71.0,63.8],[71.5,61.2],[71.9,58.6],[72.0,56.0],[72,18]]],"V":[[[24,18],[50,82]],[[50,82],[76,18]]],"W":[[[14,18],[32,82]],[[32,82],[50,34]],[[50,34],[68,82]],[[68,82],[86,18]]],"X":[[[26,18],[74,82]],[[74,18],[26,82]]],"Y":[[[24,18],[50,52]],[[76,18],[50,52]],[[50,52],[50,82]]],"Z":[[[26,18],[74,18]],[[74,18],[26,82]],[[26,82],[74,82]]],"Ñ":[[[26,18],[26,82]],[[26,18],[74,82]],[[74,82],[74,18]],[[36.0,10.0],[37.7,8.6],[39.3,7.7],[40.8,7.2],[42.3,7.2],[43.6,7.4],[44.9,7.7],[46.0,8.2],[47.0,8.8],[47.9,9.3],[48.6,9.6],[49.2,9.8],[49.6,9.6],[49.9,9.0],[50.0,8.0],[51.2,7.0],[52.3,6.4],[53.4,6.2],[54.3,6.4],[55.3,6.7],[56.1,7.2],[57.0,7.8],[57.9,8.3],[58.7,8.6],[59.7,8.8],[60.6,8.8],[61.7,8.3],[62.8,7.4],[64.0,6.0]]],"a":[[[58.3,49.4],[57.1,48.2],[55.9,47.2],[54.5,46.3],[53.1,45.6],[51.6,44.9],[50.0,44.5],[48.4,44.2],[46.8,44.0],[45.1,44.0],[43.5,44.2],[41.9,44.5],[40.3,45.0],[38.8,45.6],[37.4,46.4],[36.0,47.3],[34.8,48.3],[33.7,49.4],[32.7,50.7],[31.9,52.0],[31.2,53.4],[30.6,54.8],[30.3,56.4],[30.0,57.9],[30.0,59.4],[30.1,61.0],[30.4,62.5],[30.9,64.0],[31.5,65.4],[32.3,66.8],[33.2,68.0],[34.3,69.2],[35.5,70.3],[36.8,71.3],[38.2,72.1],[39.6,72.8],[41.2,73.3],[42.8,73.7],[44.4,73.9],[46.0,74.0],[47.7,73.9],[49.3,73.7],[50.9,73.3],[52.4,72.7],[53.9,72.0],[55.3,71.2],[56.6,70.2],[57.8,69.2],[58.8,68.0],[59.7,66.7],[60.5,65.3],[61.1,63.9],[61.6,62.4],[61.9,60.9],[62.0,59.3],[61.9,57.8],[61.7,56.3],[61.3,54.8],[60.8,53.3],[60.1,51.9],[59.2,50.6],[58.3,49.4]],[[62,44],[62,74]]],"b":[[[30,14],[30,74]],[[31.5,52.7],[32.3,51.3],[33.2,50.0],[34.3,48.8],[35.5,47.7],[36.8,46.7],[38.2,45.9],[39.7,45.2],[41.2,44.7],[42.9,44.3],[44.5,44.1],[46.2,44.0],[47.8,44.1],[49.5,44.4],[51.1,44.8],[52.6,45.3],[54.1,46.1],[55.5,46.9],[56.8,47.9],[57.9,49.0],[59.0,50.2],[59.9,51.5],[60.6,52.9],[61.2,54.4],[61.7,55.9],[61.9,57.4],[62.0,59.0],[61.9,60.6],[61.7,62.1],[61.2,63.6],[60.6,65.1],[59.9,66.5],[59.0,67.8],[57.9,69.0],[56.8,70.1],[55.5,71.1],[54.1,71.9],[52.6,72.7],[51.1,73.2],[49.5,73.6],[47.8,73.9],[46.2,74.0],[44.5,73.9],[42.9,73.7],[41.2,73.3],[39.7,72.8],[38.2,72.1],[36.8,71.3],[35.5,70.3],[34.3,69.2],[33.2,68.0],[32.3,66.7],[31.5,65.3]]],"c":[[[62.0,48.4],[60.7,47.4],[59.3,46.5],[57.8,45.7],[56.2,45.0],[54.6,44.6],[52.9,44.2],[51.2,44.0],[49.4,44.0],[47.7,44.1],[46.0,44.4],[44.3,44.9],[42.7,45.5],[41.2,46.2],[39.7,47.0],[38.4,48.0],[37.2,49.1],[36.1,50.3],[35.2,51.6],[34.4,53.0],[33.8,54.5],[33.4,55.9],[33.1,57.5],[33.0,59.0],[33.1,60.5],[33.4,62.1],[33.8,63.5],[34.4,65.0],[35.2,66.4],[36.1,67.7],[37.2,68.9],[38.4,70.0],[39.7,71.0],[41.2,71.8],[42.7,72.5],[44.3,73.1],[46.0,73.6],[47.7,73.9],[49.4,74.0],[51.2,74.0],[52.9,73.8],[54.6,73.4],[56.2,73.0],[57.8,72.3],[59.3,71.5],[60.7,70.6],[62.0,69.6]]],"d":[[[58.3,49.4],[57.1,48.2],[55.9,47.2],[54.5,46.3],[53.1,45.6],[51.6,44.9],[50.0,44.5],[48.4,44.2],[46.8,44.0],[45.1,44.0],[43.5,44.2],[41.9,44.5],[40.3,45.0],[38.8,45.6],[37.4,46.4],[36.0,47.3],[34.8,48.3],[33.7,49.4],[32.7,50.7],[31.9,52.0],[31.2,53.4],[30.6,54.8],[30.3,56.4],[30.0,57.9],[30.0,59.4],[30.1,61.0],[30.4,62.5],[30.9,64.0],[31.5,65.4],[32.3,66.8],[33.2,68.0],[34.3,69.2],[35.5,70.3],[36.8,71.3],[38.2,72.1],[39.6,72.8],[41.2,73.3],[42.8,73.7],[44.4,73.9],[46.0,74.0],[47.7,73.9],[49.3,73.7],[50.9,73.3],[52.4,72.7],[53.9,72.0],[55.3,71.2],[56.6,70.2],[57.8,69.2],[58.8,68.0],[59.7,66.7],[60.5,65.3],[61.1,63.9],[61.6,62.4],[61.9,60.9],[62.0,59.3],[61.9,57.8],[61.7,56.3],[61.3,54.8],[60.8,53.3],[60.1,51.9],[59.2,50.6],[58.3,49.4]],[[62,14],[62,74]]],"e":[[[30,59],[62,59],[61.9,57.4],[61.7,55.9],[61.2,54.4],[60.6,53.0],[59.9,51.6],[59.0,50.3],[58.0,49.0],[56.8,47.9],[55.5,46.9],[54.1,46.1],[52.7,45.4],[51.1,44.8],[49.5,44.4],[47.9,44.1],[46.2,44.0],[44.6,44.1],[42.9,44.3],[41.3,44.7],[39.8,45.2],[38.3,45.9],[36.9,46.7],[35.6,47.6],[34.4,48.7],[33.3,49.9],[32.3,51.2],[31.6,52.5],[30.9,54.0],[30.4,55.5],[30.1,57.0],[30.0,58.6],[30.0,60.1],[30.3,61.7],[30.6,63.2],[31.2,64.6],[31.9,66.0],[32.7,67.4],[33.7,68.6],[34.9,69.8],[36.1,70.8],[37.5,71.7],[38.9,72.4],[40.4,73.1],[42.0,73.5],[43.6,73.8],[45.3,74.0],[46.9,74.0],[48.6,73.8],[50.2,73.5],[51.8,73.0],[53.3,72.3],[54.7,71.6],[56.1,70.6],[57.3,69.6]]],"f":[[[64.0,22.0],[61.1,19.4],[58.5,17.5],[56.2,16.4],[54.1,15.9],[52.3,16.0],[50.6,16.8],[49.2,18.0],[48.1,19.7],[47.1,21.9],[46.3,24.5],[45.7,27.5],[45.3,30.7],[45.1,34.2],[45.0,38.0],[45,74]],[[32,44],[60,44]]],"g":[[[58.3,49.4],[57.1,48.2],[55.9,47.2],[54.5,46.3],[53.1,45.6],[51.6,44.9],[50.0,44.5],[48.4,44.2],[46.8,44.0],[45.1,44.0],[43.5,44.2],[41.9,44.5],[40.3,45.0],[38.8,45.6],[37.4,46.4],[36.0,47.3],[34.8,48.3],[33.7,49.4],[32.7,50.7],[31.9,52.0],[31.2,53.4],[30.6,54.8],[30.3,56.4],[30.0,57.9],[30.0,59.4],[30.1,61.0],[30.4,62.5],[30.9,64.0],[31.5,65.4],[32.3,66.8],[33.2,68.0],[34.3,69.2],[35.5,70.3],[36.8,71.3],[38.2,72.1],[39.6,72.8],[41.2,73.3],[42.8,73.7],[44.4,73.9],[46.0,74.0],[47.7,73.9],[49.3,73.7],[50.9,73.3],[52.4,72.7],[53.9,72.0],[55.3,71.2],[56.6,70.2],[57.8,69.2],[58.8,68.0],[59.7,66.7],[60.5,65.3],[61.1,63.9],[61.6,62.4],[61.9,60.9],[62.0,59.3],[61.9,57.8],[61.7,56.3],[61.3,54.8],[60.8,53.3],[60.1,51.9],[59.2,50.6],[58.3,49.4]],[[62,44],[62,84],[61.9,85.0],[61.7,86.0],[61.3,87.0],[60.7,88.0],[60.0,88.9],[59.1,89.7],[58.1,90.5],[57.0,91.3],[55.7,91.9],[54.4,92.5],[53.0,93.0],[51.5,93.4],[49.9,93.7],[48.3,93.9],[46.7,94.0],[45.1,94.0],[43.5,93.9],[41.9,93.7],[40.3,93.3],[38.8,92.9],[37.4,92.4],[36.1,91.8],[34.9,91.2],[33.7,90.4]]],"h":[[[30,14],[30,74]],[[30.0,60.0],[30.1,58.4],[30.3,56.8],[30.7,55.2],[31.3,53.7],[32.0,52.2],[32.9,50.9],[33.9,49.6],[35.0,48.4],[36.2,47.3],[37.5,46.4],[39.0,45.6],[40.4,45.0],[42.0,44.5],[43.6,44.2],[45.2,44.0],[46.8,44.0],[48.4,44.2],[50.0,44.5],[51.6,45.0],[53.0,45.6],[54.5,46.4],[55.8,47.3],[57.0,48.4],[58.1,49.6],[59.1,50.9],[60.0,52.2],[60.7,53.7],[61.3,55.2],[61.7,56.8],[61.9,58.4],[62.0,60.0],[62,74]]],"i":[[[46,44],[46,74]],[[46,28],[46.5,28.5]]],"j":[[[46,44],[46,84],[45.9,85.0],[45.8,86.0],[45.5,87.0],[45.0,87.9],[44.5,88.8],[43.9,89.7],[43.1,90.5],[42.3,91.2],[41.4,91.9],[40.4,92.5],[39.4,92.9],[38.3,93.4],[37.1,93.7],[35.9,93.9],[34.7,94.0],[33.5,94.0],[32.3,93.9],[31.1,93.7],[30.0,93.4],[28.9,93.0],[27.8,92.6],[26.8,92.0],[25.9,91.4],[25.0,90.6],[24.3,89.8],[23.6,89.0]],[[46,28],[46.5,28.5]]],"k":[[[30,14],[30,74]],[[62,44],[30,62]],[[42,56],[64,74]]],"l":[[[46,14],[46,74]]],"m":[[[24,44],[24,74]],[[24.0,58.0],[24.1,56.6],[24.3,55.2],[24.6,53.8],[25.1,52.5],[25.8,51.2],[26.5,50.0],[27.4,48.9],[28.4,47.9],[29.4,46.9],[30.6,46.1],[31.8,45.4],[33.1,44.9],[34.5,44.4],[35.9,44.2],[37.3,44.0],[38.7,44.0],[40.1,44.2],[41.5,44.4],[42.9,44.9],[44.2,45.4],[45.4,46.1],[46.6,46.9],[47.6,47.9],[48.6,48.9],[49.5,50.0],[50.2,51.2],[50.9,52.5],[51.4,53.8],[51.7,55.2],[51.9,56.6],[52.0,58.0],[52,74]],[[52.0,58.0],[52.1,56.6],[52.3,55.2],[52.6,53.8],[53.1,52.5],[53.8,51.2],[54.5,50.0],[55.4,48.9],[56.4,47.9],[57.4,46.9],[58.6,46.1],[59.8,45.4],[61.1,44.9],[62.5,44.4],[63.9,44.2],[65.3,44.0],[66.7,44.0],[68.1,44.2],[69.5,44.4],[70.9,44.9],[72.2,45.4],[73.4,46.1],[74.6,46.9],[75.6,47.9],[76.6,48.9],[77.5,50.0],[78.2,51.2],[78.9,52.5],[79.4,53.8],[79.7,55.2],[79.9,56.6],[80.0,58.0],[80,74]]],"n":[[[32,44],[32,74]],[[32.0,58.0],[32.1,56.6],[32.3,55.2],[32.7,53.8],[33.3,52.5],[34.0,51.2],[34.9,50.0],[35.9,48.9],[37.0,47.9],[38.2,46.9],[39.5,46.1],[41.0,45.4],[42.4,44.9],[44.0,44.4],[45.6,44.2],[47.2,44.0],[48.8,44.0],[50.4,44.2],[52.0,44.4],[53.6,44.9],[55.0,45.4],[56.5,46.1],[57.8,46.9],[59.0,47.9],[60.1,48.9],[61.1,50.0],[62.0,51.2],[62.7,52.5],[63.3,53.8],[63.7,55.2],[63.9,56.6],[64.0,58.0],[64,74]]],"o":[[[48.0,44.0],[46.3,44.1],[44.5,44.3],[42.8,44.7],[41.2,45.3],[39.6,45.9],[38.1,46.8],[36.8,47.7],[35.5,48.8],[34.4,50.0],[33.4,51.3],[32.6,52.6],[31.9,54.1],[31.5,55.6],[31.1,57.1],[31.0,58.6],[31.1,60.2],[31.3,61.7],[31.7,63.2],[32.3,64.7],[33.0,66.0],[33.9,67.4],[34.9,68.6],[36.1,69.7],[37.4,70.8],[38.9,71.7],[40.4,72.4],[42.0,73.0],[43.7,73.5],[45.4,73.8],[47.1,74.0],[48.9,74.0],[50.6,73.8],[52.3,73.5],[54.0,73.0],[55.6,72.4],[57.1,71.7],[58.6,70.8],[59.9,69.7],[61.1,68.6],[62.1,67.4],[63.0,66.0],[63.7,64.7],[64.3,63.2],[64.7,61.7],[64.9,60.2],[65.0,58.6],[64.9,57.1],[64.5,55.6],[64.1,54.1],[63.4,52.6],[62.6,51.3],[61.6,50.0],[60.5,48.8],[59.2,47.7],[57.9,46.8],[56.4,45.9],[54.8,45.3],[53.2,44.7],[51.5,44.3],[49.7,44.1],[48.0,44.0]]],"p":[[[32,44],[32,94]],[[33.5,52.7],[34.3,51.3],[35.2,50.0],[36.3,48.8],[37.5,47.7],[38.8,46.7],[40.2,45.9],[41.7,45.2],[43.2,44.7],[44.9,44.3],[46.5,44.1],[48.2,44.0],[49.8,44.1],[51.5,44.4],[53.1,44.8],[54.6,45.3],[56.1,46.1],[57.5,46.9],[58.8,47.9],[59.9,49.0],[61.0,50.2],[61.9,51.5],[62.6,52.9],[63.2,54.4],[63.7,55.9],[63.9,57.4],[64.0,59.0],[63.9,60.6],[63.7,62.1],[63.2,63.6],[62.6,65.1],[61.9,66.5],[61.0,67.8],[59.9,69.0],[58.8,70.1],[57.5,71.1],[56.1,71.9],[54.6,72.7],[53.1,73.2],[51.5,73.6],[49.8,73.9],[48.2,74.0],[46.5,73.9],[44.9,73.7],[43.2,73.3],[41.7,72.8],[40.2,72.1],[38.8,71.3],[37.5,70.3],[36.3,69.2],[35.2,68.0],[34.3,66.7],[33.5,65.3]]],"q":[[[58.3,49.4],[57.1,48.2],[55.9,47.2],[54.5,46.3],[53.1,45.6],[51.6,44.9],[50.0,44.5],[48.4,44.2],[46.8,44.0],[45.1,44.0],[43.5,44.2],[41.9,44.5],[40.3,45.0],[38.8,45.6],[37.4,46.4],[36.0,47.3],[34.8,48.3],[33.7,49.4],[32.7,50.7],[31.9,52.0],[31.2,53.4],[30.6,54.8],[30.3,56.4],[30.0,57.9],[30.0,59.4],[30.1,61.0],[30.4,62.5],[30.9,64.0],[31.5,65.4],[32.3,66.8],[33.2,68.0],[34.3,69.2],[35.5,70.3],[36.8,71.3],[38.2,72.1],[39.6,72.8],[41.2,73.3],[42.8,73.7],[44.4,73.9],[46.0,74.0],[47.7,73.9],[49.3,73.7],[50.9,73.3],[52.4,72.7],[53.9,72.0],[55.3,71.2],[56.6,70.2],[57.8,69.2],[58.8,68.0],[59.7,66.7],[60.5,65.3],[61.1,63.9],[61.6,62.4],[61.9,60.9],[62.0,59.3],[61.9,57.8],[61.7,56.3],[61.3,54.8],[60.8,53.3],[60.1,51.9],[59.2,50.6],[58.3,49.4]],[[62,44],[62,94]]],"r":[[[32,44],[32,74]],[[32.0,58.0],[32.1,56.6],[32.3,55.2],[32.7,53.8],[33.3,52.5],[34.0,51.2],[34.9,50.0],[35.8,48.9],[36.9,47.9],[38.2,47.0],[39.5,46.1],[40.9,45.5],[42.4,44.9],[43.9,44.5],[45.5,44.2],[47.1,44.0],[48.7,44.0],[50.3,44.2],[51.9,44.4],[53.5,44.8]]],"s":[[[59.5,47.2],[58.6,46.6],[57.6,46.0],[56.5,45.5],[55.3,45.1],[54.1,44.7],[52.7,44.4],[51.4,44.2],[49.9,44.1],[48.5,44.0],[47.1,44.0],[45.7,44.1],[44.3,44.3],[42.9,44.5],[41.6,44.8],[40.3,45.2],[39.2,45.7],[38.1,46.2],[37.2,46.8],[36.3,47.4],[35.6,48.0],[35.0,48.7],[34.5,49.5],[34.2,50.2],[34.0,51.0],[34.0,51.7],[34.1,52.5],[34.4,53.3],[34.8,54.0],[35.4,54.7],[36.0,55.4],[36.8,56.0],[37.8,56.6],[38.8,57.1],[39.9,57.6],[41.1,58.0],[42.4,58.4],[43.8,58.6],[45.1,58.8],[46.6,59.0],[48.0,59.0],[49.4,59.0],[50.9,59.2],[52.2,59.4],[53.6,59.6],[54.9,60.0],[56.1,60.4],[57.2,60.9],[58.2,61.4],[59.2,62.0],[60.0,62.6],[60.6,63.3],[61.2,64.0],[61.6,64.7],[61.9,65.5],[62.0,66.3],[62.0,67.0],[61.8,67.8],[61.5,68.5],[61.0,69.3],[60.4,70.0],[59.7,70.6],[58.8,71.2],[57.9,71.8],[56.8,72.3],[55.7,72.8],[54.4,73.2],[53.1,73.5],[51.7,73.7],[50.3,73.9],[48.9,74.0],[47.5,74.0],[46.1,73.9],[44.6,73.8],[43.3,73.6],[41.9,73.3],[40.7,72.9],[39.5,72.5],[38.4,72.0],[37.4,71.4],[36.5,70.8]]],"t":[[[44,22],[44,66],[44.0,66.8],[44.2,67.6],[44.4,68.4],[44.6,69.1],[45.0,69.8],[45.4,70.5],[45.9,71.1],[46.4,71.7],[47.0,72.3],[47.7,72.7],[48.4,73.1],[49.1,73.4],[49.8,73.7],[50.6,73.9],[51.4,74.0],[52.2,74.0],[53.0,73.9],[53.8,73.8],[54.5,73.6],[55.3,73.3],[56.0,72.9]],[[32,44],[62,44]]],"u":[[[32,44],[32,62],[32.1,63.2],[32.3,64.4],[32.7,65.6],[33.3,66.7],[34.0,67.8],[34.9,68.9],[35.9,69.8],[37.0,70.7],[38.2,71.5],[39.5,72.2],[41.0,72.8],[42.4,73.3],[44.0,73.6],[45.6,73.9],[47.2,74.0],[48.8,74.0],[50.4,73.9],[52.0,73.6],[53.6,73.3],[55.0,72.8],[56.5,72.2],[57.8,71.5],[59.0,70.7],[60.1,69.8],[61.1,68.9],[62.0,67.8],[62.7,66.7],[63.3,65.6],[63.7,64.4],[63.9,63.2],[64.0,62.0],[64,44]],[[64,44],[64,74]]],"v":[[[28,44],[48,74]],[[48,74],[68,44]]],"w":[[[20,44],[34,74]],[[34,74],[48,50]],[[48,50],[62,74]],[[62,74],[76,44]]],"x":[[[30,44],[66,74]],[[66,44],[30,74]]],"y":[[[30,44],[50,74]],[[66,44],[38,96]]],"z":[[[30,44],[66,44]],[[66,44],[30,74]],[[30,74],[66,74]]],"ñ":[[[32,44],[32,74]],[[32.0,58.0],[32.1,56.6],[32.3,55.2],[32.7,53.8],[33.3,52.5],[34.0,51.2],[34.9,50.0],[35.9,48.9],[37.0,47.9],[38.2,46.9],[39.5,46.1],[41.0,45.4],[42.4,44.9],[44.0,44.4],[45.6,44.2],[47.2,44.0],[48.8,44.0],[50.4,44.2],[52.0,44.4],[53.6,44.9],[55.0,45.4],[56.5,46.1],[57.8,46.9],[59.0,47.9],[60.1,48.9],[61.1,50.0],[62.0,51.2],[62.7,52.5],[63.3,53.8],[63.7,55.2],[63.9,56.6],[64.0,58.0],[64,74]],[[34.0,32.0],[35.7,30.6],[37.3,29.7],[38.8,29.2],[40.3,29.2],[41.6,29.4],[42.9,29.7],[44.0,30.2],[45.0,30.8],[45.9,31.3],[46.6,31.6],[47.2,31.8],[47.6,31.6],[47.9,31.0],[48.0,30.0],[49.2,29.0],[50.3,28.4],[51.4,28.2],[52.3,28.4],[53.3,28.7],[54.1,29.2],[55.0,29.8],[55.9,30.3],[56.7,30.6],[57.7,30.8],[58.6,30.8],[59.7,30.3],[60.8,29.4],[62.0,28.0]]],"0":[[[50.0,18.0],[47.7,18.2],[45.5,18.7],[43.3,19.5],[41.2,20.7],[39.2,22.2],[37.3,23.9],[35.5,26.0],[33.9,28.3],[32.4,30.8],[31.1,33.5],[30.1,36.4],[29.2,39.5],[28.6,42.6],[28.2,45.9],[28.0,49.2],[28.1,52.5],[28.4,55.7],[28.9,58.9],[29.6,62.1],[30.6,65.0],[31.7,67.9],[33.1,70.5],[34.6,72.9],[36.3,75.1],[38.2,77.0],[40.2,78.6],[42.2,79.9],[44.4,80.9],[46.6,81.6],[48.9,82.0],[51.1,82.0],[53.4,81.6],[55.6,80.9],[57.8,79.9],[59.8,78.6],[61.8,77.0],[63.7,75.1],[65.4,72.9],[66.9,70.5],[68.3,67.9],[69.4,65.0],[70.4,62.1],[71.1,58.9],[71.6,55.7],[71.9,52.5],[72.0,49.2],[71.8,45.9],[71.4,42.6],[70.8,39.5],[69.9,36.4],[68.9,33.5],[67.6,30.8],[66.1,28.3],[64.5,26.0],[62.7,23.9],[60.8,22.2],[58.8,20.7],[56.7,19.5],[54.5,18.7],[52.3,18.2],[50.0,18.0]]],"1":[[[36,32],[52,18],[52,82]]],"2":[[[29.3,29.8],[30.2,28.1],[31.3,26.5],[32.6,25.0],[34.0,23.6],[35.7,22.3],[37.5,21.2],[39.4,20.2],[41.4,19.4],[43.5,18.8],[45.7,18.3],[48.0,18.1],[50.2,18.0],[52.5,18.1],[54.7,18.4],[56.9,18.9],[59.0,19.6],[61.0,20.4],[62.9,21.4],[64.7,22.6],[66.3,23.9],[67.7,25.3],[68.9,26.8],[70.0,28.5],[70.8,30.2],[71.4,32.0],[71.8,33.8],[72.0,35.6],[71.9,37.5],[71.6,39.3],[71.1,41.1],[70.3,42.8],[69.4,44.5],[68.2,46.1],[66.9,47.6],[28,82],[74,82]]],"3":[[[30.7,26.0],[31.8,24.6],[33.1,23.4],[34.5,22.2],[36.1,21.2],[37.8,20.2],[39.6,19.5],[41.5,18.9],[43.4,18.4],[45.5,18.1],[47.5,18.0],[49.5,18.0],[51.6,18.3],[53.5,18.6],[55.5,19.2],[57.3,19.8],[59.1,20.7],[60.7,21.7],[62.2,22.8],[63.6,24.0],[64.8,25.3],[65.8,26.7],[66.6,28.2],[67.3,29.8],[67.7,31.4],[68.0,33.0],[68.0,34.6],[67.8,36.2],[67.4,37.8],[66.8,39.4],[66.0,40.9],[65.1,42.4],[63.9,43.7],[62.6,44.9],[61.1,46.1],[59.5,47.1],[57.8,48.0],[55.9,48.7],[54.0,49.3],[52.1,49.7],[50.0,49.9],[48.0,50.0],[50.2,50.1],[52.5,50.3],[54.6,50.7],[56.7,51.3],[58.8,52.0],[60.7,52.9],[62.4,53.9],[64.0,55.1],[65.5,56.3],[66.8,57.6],[67.8,59.1],[68.7,60.6],[69.4,62.2],[69.8,63.8],[70.0,65.4],[70.0,67.0],[69.7,68.6],[69.2,70.2],[68.5,71.8],[67.6,73.3],[66.5,74.7],[65.2,76.0],[63.7,77.2],[62.0,78.3],[60.2,79.3],[58.3,80.2],[56.2,80.8],[54.1,81.4],[51.9,81.7],[49.7,82.0],[47.4,82.0],[45.2,81.9],[43.0,81.6],[40.8,81.1],[38.7,80.5],[36.8,79.8],[34.9,78.8],[33.2,77.8],[31.6,76.6],[30.2,75.4],[28.9,74.0]]],"4":[[[56,18],[26,60],[76,60]],[[56,18],[56,82]]],"5":[[[34,18],[32,46],[31.0,47.9],[32.9,46.5],[34.9,45.3],[37.0,44.2],[39.3,43.4],[41.7,42.7],[44.1,42.3],[46.6,42.0],[49.0,42.0],[51.5,42.2],[54.0,42.6],[56.3,43.2],[58.6,44.1],[60.8,45.1],[62.8,46.3],[64.7,47.6],[66.4,49.1],[67.9,50.8],[69.2,52.6],[70.2,54.4],[71.0,56.4],[71.6,58.4],[71.9,60.5],[72.0,62.5],[71.8,64.6],[71.3,66.6],[70.6,68.6],[69.7,70.6],[68.5,72.4],[67.1,74.1],[65.5,75.7],[63.7,77.1],[61.8,78.4],[59.7,79.5],[57.4,80.4],[55.1,81.1],[52.7,81.6],[50.2,81.9],[47.7,82.0],[45.3,81.9],[42.8,81.5],[40.4,81.0],[38.1,80.2],[35.9,79.3],[33.8,78.1],[31.9,76.8],[30.1,75.4],[28.6,73.7],[27.2,72.0]],[[34,18],[68,18]]],"6":[[[60.0,20.0],[55.1,21.9],[50.7,24.1],[46.7,26.6],[43.2,29.4],[40.0,32.4],[37.3,35.6],[35.0,39.0],[33.0,42.5],[31.4,46.1],[30.1,49.7],[29.2,53.3],[28.5,56.9],[28.1,60.5],[28.0,64.0],[28.1,65.9],[28.4,67.7],[28.9,69.5],[29.7,71.2],[30.6,72.9],[31.7,74.4],[33.0,75.9],[34.4,77.2],[36.0,78.4],[37.7,79.4],[39.5,80.3],[41.4,81.0],[43.4,81.5],[45.4,81.9],[47.5,82.0],[49.5,81.9],[51.6,81.7],[53.6,81.3],[55.5,80.7],[57.4,79.9],[59.2,78.9],[60.8,77.8],[62.3,76.6],[63.7,75.2],[64.9,73.7],[65.9,72.0],[66.7,70.3],[67.3,68.6],[67.8,66.8],[68.0,64.9],[68.0,63.1],[67.8,61.2],[67.3,59.4],[66.7,57.7],[65.9,56.0],[64.9,54.3],[63.7,52.8],[62.3,51.4],[60.8,50.2],[59.2,49.1],[57.4,48.1],[55.5,47.3],[53.6,46.7],[51.6,46.3],[49.5,46.1],[47.5,46.0],[45.4,46.1],[43.4,46.5],[41.4,47.0],[39.5,47.7],[37.7,48.6],[36.0,49.6],[34.4,50.8],[33.0,52.1],[31.7,53.6],[30.6,55.1],[29.7,56.8],[28.9,58.5],[28.4,60.3],[28.1,62.1],[28.0,64.0]]],"7":[[[28,18],[72,18]],[[72,18],[44,82]]],"8":[[[50.0,18.0],[45.6,18.3],[41.4,19.1],[37.8,20.4],[34.9,22.3],[33.0,24.6],[32.1,27.4],[32.4,30.5],[34.0,34.0],[36.7,37.8],[40.4,41.7],[44.9,45.8],[50.0,50.0],[55.3,54.2],[60.4,58.3],[65.0,62.2],[68.6,66.0],[71.1,69.5],[72.1,72.6],[71.6,75.4],[69.6,77.7],[66.1,79.6],[61.4,80.9],[55.9,81.7],[50.0,82.0],[44.1,81.7],[38.6,80.9],[33.9,79.6],[30.4,77.7],[28.4,75.4],[27.9,72.6],[28.9,69.5],[31.4,66.0],[35.0,62.2],[39.6,58.3],[44.7,54.2],[50.0,50.0],[55.1,45.8],[59.6,41.7],[63.3,37.8],[66.0,34.0],[67.6,30.5],[67.9,27.4],[67.0,24.6],[65.1,22.3],[62.2,20.4],[58.6,19.1],[54.4,18.3],[50.0,18.0]]],"9":[[[50.0,20.0],[47.9,20.1],[45.9,20.4],[43.9,20.9],[42.0,21.5],[40.1,22.3],[38.4,23.3],[36.8,24.5],[35.3,25.8],[34.0,27.2],[32.9,28.7],[31.9,30.4],[31.1,32.1],[30.5,33.9],[30.2,35.7],[30.0,37.5],[30.1,39.4],[30.3,41.2],[30.8,43.0],[31.5,44.8],[32.3,46.5],[33.4,48.0],[34.6,49.5],[36.0,50.9],[37.6,52.1],[39.3,53.2],[41.1,54.1],[42.9,54.8],[44.9,55.4],[46.9,55.8],[49.0,56.0],[51.0,56.0],[53.1,55.8],[55.1,55.4],[57.1,54.8],[58.9,54.1],[60.7,53.2],[62.4,52.1],[64.0,50.9],[65.4,49.5],[66.6,48.0],[67.7,46.5],[68.5,44.8],[69.2,43.0],[69.7,41.2],[69.9,39.4],[70.0,37.5],[69.8,35.7],[69.5,33.9],[68.9,32.1],[68.1,30.4],[67.1,28.7],[66.0,27.2],[64.7,25.8],[63.2,24.5],[61.6,23.3],[59.9,22.3],[58.0,21.5],[56.1,20.9],[54.1,20.4],[52.1,20.1],[50.0,20.0]],[[70.0,38.0],[69.8,43.4],[69.4,48.5],[68.7,53.3],[67.6,57.7],[66.4,61.8],[64.8,65.6],[63.0,69.0],[61.0,72.0],[58.7,74.7],[56.2,77.0],[53.4,78.8],[50.5,80.3],[47.3,81.4],[44.0,82.0]]]},"ta":{"அ":[[[65.0,53.7],[62.9,60.9],[54.6,67.4],[45.3,70.4],[31.3,70.9],[23.4,69.3],[18.5,65.4],[17.5,58.9],[20.9,55.4],[84.6,54.8]],[[52.5,26.3],[53.8,37.2],[51.4,43.0],[48.0,44.6],[42.5,44.6],[39.4,43.2],[37.2,40.7],[36.9,32.7],[40.7,28.3],[49.8,26.8],[58.3,29.2],[63.3,33.8],[66.1,39.5],[67.1,55.9]],[[83.4,26.3],[82.6,74.4]]],"ஆ":[[[54.0,48.2],[52.4,53.8],[47.4,58.1],[41.3,60.7],[30.4,61.8],[22.0,60.6],[18.1,58.0],[16.7,52.9],[17.6,50.7],[19.5,49.5],[69.5,49.0]],[[44.3,26.7],[45.1,35.7],[43.5,39.6],[40.8,41.0],[37.3,41.2],[32.4,38.3],[32.0,32.2],[35.0,28.3],[41.4,27.0],[48.6,28.9],[52.2,31.9],[54.8,36.7],[55.5,49.9]],[[61.6,61.9],[54.7,61.5],[51.7,63.8],[52.2,69.1],[57.5,72.2],[65.2,72.9],[72.2,72.2],[77.8,70.2],[81.4,67.2],[83.6,61.0],[83.0,57.2],[81.4,55.0],[76.7,53.3],[67.0,54.8]],[[68.6,26.7],[67.9,62.7]]],"இ":[[[77.5,65.0],[77.4,38.7],[75.2,30.2],[71.5,23.9],[65.6,19.2],[57.2,16.6],[46.2,16.6],[37.4,19.3],[30.6,24.2],[26.2,30.9],[24.0,39.0],[24.0,47.7],[28.5,62.7],[34.4,71.2],[42.5,78.7],[44.1,81.7]],[[60.1,62.0],[65.7,65.1],[69.5,71.2],[69.5,77.6],[65.9,82.4],[61.9,83.7],[56.2,83.6],[44.8,80.5],[41.3,82.5],[36.0,83.6],[27.0,82.8],[22.8,78.6],[22.5,71.4],[25.3,66.1],[30.4,62.1],[38.8,59.7],[47.9,59.1],[59.6,61.0],[62.4,63.0]],[[50.8,32.7],[51.9,42.1],[49.9,47.0],[47.3,48.5],[43.5,48.8],[40.2,47.8],[37.8,45.5],[37.1,39.5],[39.9,35.2],[46.5,33.3],[54.4,34.3],[58.0,36.5],[61.2,40.7],[62.8,45.8],[63.2,52.3],[62.1,60.6],[59.2,67.2],[47.6,81.7]]],"ஈ":[[[84.8,20.6],[19.7,21.2],[18.4,81.4]],[[56.6,18.6],[56.0,81.4]],[[37.9,49.9],[38.4,50.4]],[[75.4,49.9],[75.9,50.4]]],"உ":[[[32.2,30.6],[34.6,41.8],[33.0,47.2],[30.2,49.4],[26.2,50.2],[22.1,49.6],[19.1,47.6],[17.0,41.2],[19.4,35.3],[25.2,32.4],[36.1,32.2],[43.2,34.1],[48.2,38.2],[50.2,44.4],[49.4,50.0],[46.8,53.6],[42.2,56.1],[19.7,60.1],[17.8,63.1],[19.1,66.7],[24.2,67.7],[85.0,68.1]]],"ஊ":[[[26.4,36.5],[28.0,44.1],[27.1,48.0],[22.8,50.0],[17.5,48.3],[16.0,44.2],[17.4,40.1],[21.3,38.0],[27.8,37.6],[33.0,38.5],[36.8,41.0],[38.7,44.9],[38.5,49.4],[36.6,52.4],[33.8,54.0],[17.8,57.1],[16.6,59.6],[18.1,61.8],[85.5,62.6]],[[68.1,40.5],[58.0,37.6],[53.6,38.4],[50.0,41.0],[48.0,45.9],[48.6,52.3],[51.3,55.3],[56.1,55.5],[58.1,54.1],[58.9,51.8],[57.4,47.0],[53.9,46.0],[46.8,47.8]],[[85.7,38.0],[67.8,38.4],[66.7,56.2]],[[77.8,37.3],[78.2,56.0]]],"எ":[[[16.1,51.8],[33.6,47.9],[38.5,48.7],[42.4,51.1],[45.4,57.0],[45.2,65.7],[42.9,70.6],[38.5,73.7],[33.1,74.5],[26.6,73.2],[22.1,69.5],[19.7,65.1],[18.0,54.8],[18.8,45.7],[20.8,39.7],[24.4,34.6],[32.1,28.8],[41.3,26.2],[84.8,25.3]],[[65.1,23.8],[64.6,74.7]]],"ஏ":[[[17.8,42.4],[34.4,38.7],[39.1,39.4],[42.8,41.7],[45.6,47.3],[45.4,55.6],[43.3,60.2],[39.1,63.2],[34.0,63.9],[27.8,62.6],[23.8,59.5],[21.2,55.0],[19.6,45.2],[20.4,36.5],[22.3,30.9],[25.7,26.0],[33.0,20.5],[41.7,18.0],[83.1,17.2]],[[64.3,15.8],[64.3,60.8],[63.3,65.0],[48.0,80.6],[41.8,81.2]]],"ஐ":[[[26.6,19.0],[36.1,26.8],[37.6,33.9],[36.3,38.4],[33.4,41.0],[28.3,42.2],[23.2,41.5],[20.2,39.7],[18.1,36.5],[17.3,32.2],[17.9,27.5],[21.1,22.4],[27.1,20.3],[29.7,17.9],[37.4,17.3],[43.8,18.5],[55.0,27.6]],[[53.2,41.5],[53.6,27.7],[57.6,21.5],[63.8,17.8],[71.9,17.8],[75.9,19.5],[79.1,22.4],[82.0,29.1],[81.5,39.4],[79.5,43.8],[76.2,47.2],[71.6,49.5],[65.3,50.9],[34.9,52.3],[26.8,53.9],[22.3,56.4],[19.8,59.3],[17.7,68.1],[18.9,73.6],[21.4,77.6],[25.7,80.6],[32.3,82.4],[39.7,82.4],[45.1,81.0],[55.1,72.2]],[[81.4,59.3],[82.5,68.4],[80.8,76.0],[76.9,80.5],[71.6,82.4],[63.8,81.9],[57.8,77.9],[53.8,72.3],[54.1,62.4]]],"ஒ":[[[18.7,33.1],[31.6,32.0],[35.2,33.3],[37.5,35.8],[38.8,41.5],[37.4,47.6],[34.1,50.8],[29.2,51.7],[24.2,50.8],[20.3,47.6],[18.5,44.3],[17.5,38.5],[20.8,27.7],[28.6,21.3],[36.5,18.5],[48.2,17.0],[58.8,17.5],[66.2,19.3],[74.0,23.3],[79.5,29.2],[81.7,35.1],[81.7,43.5],[79.9,48.2],[76.7,50.9],[71.7,51.6],[66.4,50.4],[64.0,48.1],[62.9,44.9],[63.5,34.0]],[[33.6,60.9],[30.9,68.9],[31.4,76.4],[35.1,80.9],[41.1,82.7],[48.7,82.4],[54.4,79.9],[61.0,72.2],[64.2,64.0]],[[64.2,36.6],[61.3,35.0],[58.8,35.5],[53.0,42.0],[51.3,49.8],[53.3,57.5],[57.0,61.6],[64.0,65.4],[80.1,65.7]]],"ஓ":[[[18.7,33.2],[31.3,31.9],[34.8,33.1],[37.5,35.8],[38.8,41.5],[37.4,47.7],[34.1,50.8],[29.1,51.7],[24.2,50.8],[20.3,47.6],[18.5,44.3],[17.5,38.4],[20.8,27.7],[28.6,21.3],[36.5,18.5],[48.2,17.0],[58.8,17.5],[66.2,19.3],[74.0,23.3],[79.5,29.1],[81.7,35.0],[81.7,43.5],[79.9,48.2],[76.7,50.9],[71.3,51.6],[66.4,50.4],[64.0,48.1],[62.9,45.0],[63.5,34.0]],[[42.6,84.3],[45.1,72.3],[43.3,66.3],[40.7,64.3],[36.5,63.4],[31.9,64.0],[28.7,65.9],[27.0,68.3],[26.3,72.5],[28.6,79.1],[34.9,82.4],[44.5,82.8],[51.2,81.7],[56.5,78.3],[62.3,70.0],[63.8,63.8]],[[64.2,36.6],[61.7,35.1],[58.8,35.6],[53.1,41.8],[51.3,50.0],[53.4,57.7],[57.2,61.7],[63.9,65.3],[80.0,65.7]]],"ஔ":[[[15.4,42.9],[21.2,41.9],[23.7,43.0],[24.7,47.1],[22.7,50.3],[18.4,50.3],[15.9,47.9],[15.4,44.0],[17.4,39.3],[25.1,35.6],[36.1,36.0],[41.0,38.4],[43.9,42.6],[43.7,48.4],[40.2,50.7],[36.1,48.9],[35.7,42.7]],[[22.6,54.8],[21.5,61.6],[23.2,63.8],[26.2,64.7],[32.2,63.1],[36.3,56.1]],[[36.5,43.4],[33.4,43.9],[31.3,46.3],[30.5,50.2],[31.3,53.2],[36.1,56.7],[43.6,56.8]],[[69.6,37.8],[59.8,35.4],[56.0,36.5],[53.1,39.1],[51.4,44.3],[52.0,49.8],[54.6,52.6],[58.9,52.7],[60.5,51.6],[61.4,49.0],[60.2,44.6],[57.2,43.5],[50.7,44.8]],[[85.8,35.1],[69.3,35.9],[68.5,53.6]],[[78.3,34.8],[78.0,53.6]]],"க":[[[54.2,23.7],[53.9,58.3],[52.5,65.1],[50.1,69.2],[46.4,72.2],[41.9,73.7],[29.4,73.7],[21.7,69.9],[18.7,63.4],[19.1,57.8],[20.6,54.3],[28.9,48.3],[60.9,47.7],[70.8,48.7],[76.1,50.7],[80.0,54.6],[81.6,61.3],[80.5,67.6],[78.0,71.2],[74.7,73.1],[68.7,74.0],[61.3,73.5]],[[28.9,50.1],[28.9,27.1],[29.7,25.7],[75.6,25.0]]],"ங":[[[55.9,29.5],[18.0,30.4],[16.9,71.4]],[[83.0,28.3],[82.0,69.4],[35.9,70.5]],[[38.7,28.5],[39.2,59.3]],[[36.8,49.6],[51.9,46.2],[56.0,46.5],[59.6,48.5],[61.6,51.5],[62.5,56.4],[59.5,71.6]]],"ச":[[[59.8,20.0],[59.7,56.9],[58.5,65.9],[56.2,71.0],[53.3,74.2],[49.5,76.3],[38.8,78.0],[28.6,76.5],[22.3,72.6],[19.3,65.6],[20.0,57.9],[23.3,52.9],[31.0,48.2],[84.8,47.1]],[[30.9,50.3],[31.5,22.1],[84.5,22.3]]],"ஞ":[[[24.1,23.5],[17.9,38.1],[17.1,51.9],[18.3,57.6],[21.3,64.1],[25.8,69.1],[30.7,72.3],[40.3,75.4],[55.4,76.1],[68.9,73.2],[77.0,68.0],[80.9,62.6],[82.6,57.4],[82.9,50.3],[81.2,43.4],[78.4,40.4],[74.8,39.1],[62.5,41.5]],[[31.4,41.1],[43.3,38.5],[48.7,40.4],[50.7,44.0],[51.0,48.6],[49.6,52.9],[46.8,55.3],[42.2,56.0],[38.5,55.2],[35.6,52.9],[33.8,49.6],[32.7,43.0],[33.4,36.3],[37.4,29.0],[42.2,25.7],[49.1,23.9],[77.2,23.2]],[[64.0,22.2],[63.6,56.3]]],"ட":[[[19.7,18.3],[19.8,79.1],[84.6,79.2]]],"ண":[[[15.8,50.4],[23.6,49.4],[27.2,51.0],[28.5,56.6],[25.9,60.9],[20.4,61.1],[17.2,58.4],[15.8,52.6],[17.2,45.2],[20.8,41.0],[25.5,38.9],[31.4,38.5],[37.3,39.6],[42.4,42.6],[46.5,49.8],[46.6,57.7],[43.2,61.3],[38.9,60.9],[36.6,57.7],[36.3,51.0],[37.9,45.7],[40.2,42.4],[44.9,39.5],[50.0,38.5],[55.1,38.9],[61.7,42.5],[65.5,49.4],[65.7,57.3],[64.3,60.1],[61.9,61.4],[57.3,60.5],[55.2,55.9],[56.0,48.4],[59.3,42.5],[67.3,39.2],[85.6,38.8]],[[76.2,38.2],[75.9,61.8]]],"த":[[[53.4,15.4],[53.1,44.6],[50.5,52.8],[45.6,56.4],[36.5,57.5],[29.1,55.8],[25.0,51.9],[23.8,47.1],[24.8,42.3],[27.1,39.2],[32.4,36.1],[60.3,35.7],[69.1,38.1],[74.5,42.9],[76.4,51.4],[74.9,58.9],[70.1,64.8],[63.2,68.0],[53.3,69.3],[34.9,69.6],[28.6,71.1],[24.5,75.5],[23.6,84.6]],[[32.4,37.6],[33.0,17.1],[71.3,16.5]]],"ந":[[[66.8,16.5],[28.8,17.3],[27.9,58.0]],[[48.0,36.2],[62.6,32.9],[67.5,33.8],[70.6,35.9],[73.6,40.3],[74.7,45.5],[74.7,52.8],[73.2,58.7],[68.2,65.0],[61.7,68.0],[53.0,69.3],[36.1,69.6],[29.8,71.3],[27.2,73.5],[25.6,76.6],[25.1,84.6]],[[49.8,15.4],[49.4,58.0]]],"ப":[[[19.5,19.2],[18.9,76.3],[19.9,78.5],[22.3,78.9],[80.2,78.2],[81.4,19.2]]],"ம":[[[18.7,24.3],[18.1,72.7],[19.9,74.9],[64.1,74.7],[70.0,73.7],[74.9,71.2],[79.4,64.9],[81.4,54.5],[80.5,41.2],[77.2,32.2],[72.5,27.1],[66.1,25.0],[57.9,25.8],[53.0,29.9],[51.2,34.1],[50.1,40.9],[49.9,76.8]]],"ய":[[[18.2,25.9],[17.7,55.8],[18.5,63.7],[20.2,68.5],[23.7,71.5],[28.3,72.4],[44.0,68.1]],[[42.5,25.9],[42.0,69.3],[42.5,71.0],[44.7,71.6],[81.5,71.0],[82.5,25.9]]],"ர":[[[74.3,16.8],[29.2,17.9],[28.4,64.2]],[[55.1,15.7],[54.7,63.5],[53.1,67.0],[39.0,80.5],[33.4,81.2]]],"ல":[[[15.7,53.5],[29.9,50.2],[36.4,52.2],[39.0,55.6],[39.9,60.7],[39.0,66.2],[36.3,70.0],[32.7,71.5],[27.1,71.6],[23.5,70.3],[20.6,67.8],[17.6,59.8],[18.1,46.9],[21.4,39.4],[27.3,33.9],[34.6,31.4],[44.5,31.8],[49.8,34.6],[53.5,39.8],[55.1,45.2],[56.5,61.1],[58.7,66.7],[61.7,69.7],[65.3,71.2],[75.1,70.6],[78.6,68.1],[80.8,64.4],[82.5,53.0],[80.3,41.2],[73.8,28.6]]],"வ":[[[15.6,52.3],[29.3,48.9],[35.9,50.7],[38.8,54.5],[39.6,59.8],[38.4,65.3],[35.3,68.9],[31.1,70.3],[27.1,70.2],[23.0,68.6],[19.9,65.5],[17.3,56.3],[18.4,44.0],[22.4,36.7],[29.5,31.5],[39.0,29.8],[48.0,31.7],[54.3,37.0],[57.5,45.2],[57.6,54.9],[54.0,70.8]],[[83.1,29.1],[82.2,68.8],[52.7,68.9]]],"ழ":[[[26.0,16.4],[25.6,55.0],[27.3,57.0],[62.8,56.6],[68.0,55.5],[71.3,53.5],[74.9,47.8],[76.1,38.7],[74.8,28.1],[71.4,20.9],[67.5,17.9],[61.5,16.9],[56.0,18.3],[52.7,22.0],[51.0,31.3],[51.0,57.7],[52.4,65.5],[57.4,70.1],[74.2,70.1]],[[37.1,68.1],[32.2,67.8],[27.3,69.0],[24.7,71.6],[23.9,74.9],[24.7,78.6],[27.1,81.1],[37.2,83.1],[46.4,82.4],[51.3,80.2],[56.3,74.5],[57.5,68.5]]],"ள":[[[53.1,37.2],[41.4,32.5],[33.7,31.9],[25.9,34.3],[20.4,39.7],[17.8,45.2],[17.0,51.3],[18.4,62.1],[20.4,65.2],[23.7,67.5],[28.1,68.3],[32.1,67.7],[35.5,64.9],[37.1,60.3],[36.8,55.0],[34.5,51.2],[28.2,49.0],[15.5,51.9]],[[85.1,32.5],[52.5,32.9],[51.3,68.7]],[[70.5,31.3],[70.1,68.7]]],"ற":[[[46.0,25.8],[49.6,23.6],[53.4,19.3],[57.9,17.4],[66.2,17.5],[71.9,21.1],[75.2,26.7],[76.9,34.5],[77.0,45.6],[74.7,56.0],[70.0,63.4],[62.3,67.6],[51.8,69.4],[32.3,69.9],[27.3,71.5],[23.5,75.7],[22.8,84.4]],[[47.2,58.2],[47.4,25.3],[42.0,18.5],[35.4,17.0],[29.7,19.1],[26.7,24.8],[25.4,58.4]]],"ன":[[[15.3,51.6],[25.1,49.2],[30.9,50.5],[33.1,53.3],[33.8,57.3],[32.8,62.0],[30.4,64.6],[23.3,65.3],[18.3,61.5],[16.3,52.5],[18.3,43.5],[22.3,38.4],[28.3,35.2],[35.9,34.2],[45.5,35.8],[52.4,39.8],[57.9,49.2],[58.9,55.1],[58.2,60.3],[56.3,63.9],[53.5,65.4],[47.3,64.6],[45.2,62.1],[44.1,58.2],[44.8,48.6],[49.6,39.7],[54.8,36.7],[60.7,35.3],[85.3,34.6]],[[72.7,33.8],[72.3,66.0]]]},"hi":{"अ":[[[18.2,47.4],[22.7,58.3],[27.5,65.2],[33.1,69.4],[39.7,70.7],[46.7,69.6],[51.4,65.4],[52.8,60.1],[51.3,47.9]],[[26.8,26.1],[34.3,23.6],[42.6,23.3],[47.1,24.8],[50.3,28.7],[51.1,35.4],[48.7,40.7],[44.8,44.6],[34.6,46.1]],[[44.7,42.8],[47.3,47.7],[51.2,49.7],[74.2,48.7]],[[62.6,24.0],[84.8,23.5]],[[72.2,22.4],[71.7,78.6]]],"आ":[[[16.8,48.0],[20.2,55.9],[24.0,61.4],[28.1,64.5],[33.5,65.5],[38.5,64.5],[41.9,61.3],[42.8,57.1],[41.7,48.5]],[[23.3,31.9],[34.9,30.1],[38.6,31.3],[40.9,34.0],[41.4,39.1],[39.5,43.3],[36.6,45.9],[29.2,46.8]],[[36.7,44.5],[38.8,48.3],[41.5,49.7],[58.8,49.1]],[[57.3,29.2],[56.9,71.4]],[[75.8,29.4],[75.4,71.4]],[[49.9,30.9],[85.2,30.5]]],"इ":[[[60.2,15.5],[59.8,31.1],[40.1,32.3],[36.4,34.8],[35.3,39.2],[36.5,44.0],[40.8,48.2],[54.1,47.6],[61.2,50.0],[63.9,56.2],[62.6,62.4],[60.3,65.0],[56.9,66.6],[45.2,68.2],[40.3,67.3],[34.3,62.6]],[[44.7,66.5],[46.8,73.9],[54.4,82.5]],[[27.7,17.5],[72.1,17.1]]],"ई":[[[65.8,17.1],[57.4,16.7],[54.7,18.2],[53.1,20.7],[53.4,27.5],[57.6,36.2],[57.3,45.3],[42.6,46.4],[40.1,48.0],[39.2,50.5],[40.0,54.9],[42.9,57.9],[54.2,57.8],[58.1,59.4],[60.1,63.4],[59.5,68.3],[55.9,71.5],[46.5,73.0],[42.8,72.2],[38.1,68.9]],[[46.0,71.8],[47.7,77.3],[53.2,83.7]],[[33.5,35.4],[66.4,35.0]]],"उ":[[[62.1,16.3],[67.0,33.9],[65.8,39.1],[61.4,46.9],[68.1,57.5],[70.0,66.0],[68.9,72.8],[65.8,77.6],[60.6,80.6],[54.2,81.6],[47.0,80.7],[41.4,78.1],[36.9,74.0],[32.9,68.0],[25.9,50.6]],[[46.1,48.8],[63.5,46.2]],[[18.6,18.3],[81.2,17.8]]],"ऊ":[[[46.9,45.2],[49.4,49.9],[54.5,55.6],[54.8,62.8],[52.3,70.3],[46.0,73.7],[37.7,73.5],[31.6,70.5],[26.0,63.4],[20.5,50.0]],[[48.8,23.2],[52.3,35.4],[51.4,41.4],[47.3,46.8],[36.3,48.4]],[[52.9,56.0],[61.1,51.3],[66.3,50.2],[71.6,50.9],[75.8,54.1],[77.6,61.4],[75.7,69.1],[72.0,73.4],[65.1,73.7]],[[15.0,24.6],[85.0,24.2]]],"ऋ":[[[18.5,42.0],[27.3,39.7],[34.1,40.7],[38.5,43.8],[45.9,53.1]],[[22.0,64.7],[41.7,54.5],[44.9,51.9],[60.4,49.6],[65.7,47.7],[69.0,45.1]],[[48.9,24.0],[48.5,72.9]],[[73.8,55.6],[64.1,61.5],[62.8,65.4],[63.5,70.0],[66.1,72.7],[70.9,74.1],[81.8,72.4]],[[66.5,44.9],[69.3,48.1],[72.9,58.4]],[[14.9,25.6],[85.1,25.1]]],"ए":[[[33.3,15.6],[33.4,41.8],[35.2,52.3],[40.7,58.0],[62.3,70.4],[64.7,76.4],[63.6,83.2]],[[65.1,15.6],[64.2,43.0],[61.4,47.9],[56.0,50.8]],[[22.6,17.9],[77.3,17.4]]],"ऐ":[[[30.1,36.7],[69.7,36.3]],[[38.0,35.0],[38.0,54.9],[39.1,61.3],[42.9,65.4],[58.8,74.6],[60.4,78.4],[59.9,83.7]],[[41.8,17.0],[49.0,16.8],[53.0,18.1],[56.0,21.9],[59.4,30.4],[60.9,37.9],[60.6,53.2],[58.8,57.8],[54.3,60.7]]],"ओ":[[[16.8,57.4],[20.2,65.4],[24.0,70.9],[28.1,73.9],[33.5,75.0],[38.5,73.9],[41.9,70.7],[42.8,66.5],[41.7,57.9]],[[23.3,41.4],[34.9,39.5],[38.6,40.8],[40.9,43.5],[41.4,48.5],[39.5,52.8],[36.6,55.4],[29.2,56.2]],[[36.7,53.9],[38.8,57.7],[41.5,59.2],[58.8,58.6]],[[49.9,40.4],[85.2,40.0]],[[57.3,38.6],[56.9,80.8]],[[56.9,21.0],[63.2,20.6],[68.1,22.0],[70.9,25.3],[74.6,34.8],[75.8,41.8],[75.4,80.8]]],"औ":[[[16.8,57.4],[20.2,65.4],[24.0,70.9],[28.1,73.9],[33.5,75.0],[38.5,73.9],[41.9,70.7],[42.8,66.5],[41.7,57.9]],[[23.3,41.4],[34.9,39.5],[38.6,40.8],[40.9,43.5],[41.4,48.5],[39.5,52.8],[36.6,55.4],[29.2,56.2]],[[36.7,53.9],[38.8,57.7],[41.5,59.2],[58.8,58.6]],[[49.9,40.4],[85.2,40.0]],[[56.4,30.0],[64.6,29.7],[75.7,34.9]],[[57.3,38.6],[56.9,80.8]],[[57.5,20.5],[63.4,20.4],[67.6,21.6],[70.6,24.7],[73.7,30.6],[75.8,41.8],[75.4,80.8]]],"अं":[[[21.2,56.2],[24.7,65.1],[29.6,72.4],[34.5,76.0],[40.5,77.3],[47.2,76.1],[51.3,72.2],[52.4,67.8],[51.2,56.7]],[[29.0,37.0],[35.5,34.7],[41.9,34.3],[47.1,35.7],[50.1,39.0],[50.4,47.3],[46.2,53.1],[36.1,54.8]],[[45.3,51.9],[47.5,56.4],[50.8,58.3],[71.7,57.4]],[[61.0,35.4],[81.5,35.0]],[[69.9,33.5],[69.5,84.4]],[[69.9,18.9],[70.4,19.4]]],"क":[[[43.9,39.9],[32.9,39.7],[25.7,42.9],[23.4,45.9],[22.3,49.9],[23.5,58.4],[28.1,62.8],[35.5,64.3],[41.1,63.5],[53.8,58.6]],[[51.0,50.5],[65.7,45.3],[70.2,45.6],[74.1,47.9],[76.5,53.1],[76.6,59.9],[75.3,64.7],[71.4,71.7]],[[52.4,22.9],[51.9,76.9]],[[15.1,24.6],[84.9,24.2]]],"ख":[[[34.6,24.5],[36.1,37.7],[34.3,45.9],[31.4,49.3],[22.4,51.3]],[[24.6,49.2],[24.1,53.0],[26.5,59.7],[33.0,66.2],[40.9,70.8],[48.7,72.8],[57.1,73.1],[75.5,69.8]],[[66.3,39.3],[56.4,39.4],[51.3,41.9],[48.6,48.1],[49.7,54.4],[53.6,58.1],[59.5,59.4],[75.2,56.3]],[[73.6,24.4],[73.6,72.0]],[[15.0,26.1],[85.0,25.7]]],"ग":[[[35.9,15.8],[35.8,48.2],[31.3,54.3]],[[66.8,15.8],[66.3,84.1]],[[17.5,18.4],[82.4,17.8]]],"घ":[[[28.2,16.2],[26.1,31.6],[27.6,35.9],[34.3,44.7]],[[33.8,40.4],[29.2,49.1],[28.1,54.4],[29.6,61.4],[33.8,65.8],[39.5,68.0],[49.0,68.7],[70.4,62.7]],[[30.5,42.9],[48.9,41.5]],[[68.4,16.1],[67.9,83.9]],[[16.1,18.3],[83.7,17.8]]],"ङ":[[[58.8,18.5],[58.3,36.7],[35.2,38.1],[31.1,40.8],[29.7,46.3],[31.1,51.8],[36.0,56.4],[51.1,55.8],[59.4,58.3],[62.0,61.5],[63.1,66.0],[61.0,74.3],[58.2,76.9],[53.2,78.7],[41.1,79.0],[31.7,75.9],[21.5,68.6]],[[15.4,20.2],[84.6,20.2]],[[76.3,49.2],[76.8,49.7]]],"च":[[[19.5,39.0],[51.6,38.5],[58.5,33.8]],[[40.2,37.4],[35.0,48.8],[33.9,54.4],[35.2,61.1],[38.6,65.2],[44.5,67.7],[52.9,68.0],[71.6,61.6]],[[70.0,17.4],[69.5,82.6]],[[15.3,19.3],[84.6,18.9]]],"छ":[[[41.6,36.5],[29.8,36.7],[25.7,38.6],[23.5,41.2],[22.7,45.3],[23.8,50.1],[31.8,58.6]],[[31.1,55.0],[27.8,66.6],[29.2,71.7],[32.7,75.1],[39.6,77.3],[48.0,77.7],[55.9,76.4],[62.8,73.5],[68.0,69.6],[72.0,64.5],[74.5,58.9],[75.7,51.4],[75.0,45.0],[72.7,39.8],[69.5,37.2],[64.1,35.5],[56.0,38.4],[54.0,41.1],[53.1,46.0],[54.0,50.5],[55.9,53.3],[64.1,57.8]],[[28.5,57.2],[42.9,55.7]],[[63.9,20.4],[63.9,37.1]],[[15.2,22.5],[84.6,22.1]]],"ज":[[[45.8,39.9],[48.0,46.0],[52.4,52.6],[53.5,59.0],[51.2,65.7],[44.2,68.2],[36.8,66.8],[31.3,62.2],[25.6,53.2],[21.1,41.6]],[[44.9,42.9],[48.4,40.8],[74.3,41.0]],[[72.3,22.1],[71.9,77.7]],[[15.1,23.7],[84.9,23.3]]],"झ":[[[22.1,62.6],[28.1,67.3],[32.2,68.2],[40.9,67.5],[46.8,65.7],[49.7,63.4],[51.4,59.6],[50.7,47.8]],[[48.0,15.5],[47.6,31.1],[29.7,31.9],[25.8,33.3],[23.9,35.2],[23.1,38.1],[25.2,45.3],[30.2,48.5],[40.8,47.5],[50.9,49.5],[74.2,48.2]],[[32.5,66.5],[34.5,73.9],[42.2,82.5]],[[72.2,15.5],[71.8,69.4]],[[15.5,17.5],[84.3,17.1]]],"ञ":[[[20.9,47.3],[25.3,55.7],[32.2,62.2],[40.9,64.6],[49.2,63.5],[53.4,61.0],[55.9,56.8],[56.4,51.5],[54.9,45.7],[51.9,42.8],[47.7,41.1],[34.9,41.8]],[[54.6,52.5],[74.2,51.3]],[[72.3,22.1],[71.9,77.7]],[[15.1,23.7],[84.9,23.3]]],"ट":[[[61.6,16.2],[61.4,39.5],[43.8,41.9],[36.1,45.9],[33.0,49.3],[31.0,53.9],[30.7,66.0],[32.7,71.7],[35.8,75.6],[40.8,79.1],[46.6,81.0],[53.9,81.6],[60.7,80.8],[73.0,75.6]],[[21.3,18.3],[78.6,17.8]]],"ठ":[[[52.8,39.4],[62.6,44.3],[68.9,50.3],[72.3,58.3],[72.3,68.2],[69.0,75.0],[63.1,79.2],[54.3,81.5],[43.6,81.3],[34.6,78.4],[28.2,72.5],[25.5,63.4],[26.3,54.7],[29.8,48.9],[35.6,44.6],[42.8,42.2],[53.1,41.3],[57.0,39.9]],[[54.8,16.0],[54.8,43.1]],[[16.5,18.3],[83.3,17.8]]],"ड":[[[65.9,16.2],[65.5,35.6],[40.2,37.3],[35.7,40.7],[34.6,45.9],[36.3,52.1],[41.5,57.0],[58.5,56.3],[63.8,57.3],[67.4,59.4],[69.6,62.5],[70.6,67.8],[69.9,73.0],[68.0,76.8],[64.7,79.3],[59.7,81.0],[46.0,81.0],[36.3,77.6],[25.7,70.2]],[[19.1,18.3],[80.8,17.8]]],"ढ":[[[63.0,16.1],[62.6,37.0],[44.6,38.6],[37.0,41.1],[30.2,46.6],[27.1,54.3],[27.3,65.0],[30.1,72.0],[36.3,78.1],[44.1,81.1],[58.9,81.5],[68.1,77.8],[71.3,74.0],[72.6,68.9],[71.9,63.6],[70.2,60.2],[66.4,57.7],[60.0,56.9],[54.4,58.1],[50.9,60.9],[48.7,68.1],[51.3,83.9]],[[17.9,18.3],[81.9,17.8]]],"ण":[[[25.6,21.2],[25.7,46.8],[26.8,54.7],[30.8,60.6],[38.5,62.5],[46.5,60.5],[50.0,55.1],[51.0,47.6],[51.1,21.2]],[[72.1,21.2],[71.6,78.6]],[[15.0,23.3],[84.8,22.9]]],"त":[[[69.2,43.1],[40.1,43.7],[33.5,45.7],[29.3,49.0],[26.8,56.5],[28.2,65.6],[32.1,72.6],[40.5,82.0]],[[66.8,16.0],[66.2,82.5]],[[18.2,18.3],[81.6,17.8]]],"थ":[[[14.3,47.4],[26.1,53.2]],[[29.1,37.9],[22.3,32.6],[21.0,27.7],[21.4,24.5],[23.0,21.0],[25.4,19.0],[33.5,17.8],[39.2,19.4],[43.3,24.1],[44.8,31.4],[43.3,39.1],[37.9,45.7],[25.6,50.9],[22.1,54.1]],[[23.3,50.0],[25.1,57.6],[27.8,61.5],[32.0,65.1],[37.9,67.4],[50.4,67.7],[69.4,61.2]],[[55.8,19.1],[82.5,18.6]],[[67.5,17.2],[67.0,83.9]]],"द":[[[62.9,15.7],[62.6,34.5],[48.2,35.4],[38.6,38.0],[33.3,42.9],[31.5,50.6],[33.7,59.5],[40.7,65.3],[53.1,67.5],[59.6,67.1],[63.1,64.8]],[[59.7,64.3],[62.4,67.7],[63.5,73.0],[67.8,83.0]],[[22.7,17.6],[77.3,17.2]]],"ध":[[[42.4,34.0],[43.9,25.5],[42.8,21.4],[40.4,19.0],[36.1,17.7],[30.0,18.1],[26.5,19.5],[23.5,22.4],[21.7,28.9],[22.8,35.7],[33.0,48.3]],[[32.5,44.2],[28.2,52.7],[27.4,57.6],[28.8,63.5],[33.2,67.6],[39.7,69.8],[48.8,70.1],[68.4,63.8]],[[29.2,46.8],[47.3,45.5]],[[64.5,20.3],[68.5,19.0],[81.5,19.0]],[[66.8,17.1],[66.3,83.8]]],"न":[[[31.5,53.2],[37.3,47.3],[68.9,47.2]],[[66.2,15.9],[65.7,84.0]],[[18.0,18.3],[81.9,17.8]]],"प":[[[29.9,15.9],[30.3,47.6],[31.7,54.0],[34.7,58.8],[39.8,62.0],[47.4,63.1],[53.5,62.2],[69.0,56.9]],[[67.0,16.1],[66.5,83.9]],[[17.3,18.3],[82.5,17.8]]],"फ":[[[24.8,23.1],[25.1,48.6],[28.1,57.1],[31.9,59.6],[37.2,60.3],[54.1,56.1]],[[50.7,50.1],[65.5,45.3],[70.8,45.8],[74.0,47.8],[76.2,52.1],[76.6,59.3],[74.8,65.5],[71.2,71.7]],[[52.4,23.1],[51.9,76.7]],[[14.9,25.1],[84.9,24.6]]],"ब":[[[56.9,36.4],[41.3,36.2],[31.3,40.3],[28.3,43.8],[26.6,48.8],[26.3,53.8],[27.8,60.1],[30.4,63.8],[33.8,66.3],[43.7,68.8],[52.8,68.0],[57.1,65.0],[69.4,62.9]],[[36.9,36.5],[40.6,43.6],[53.6,60.2],[57.7,67.1]],[[67.3,16.2],[66.8,83.8]],[[17.3,18.3],[82.5,17.8]]],"भ":[[[30.2,39.0],[23.2,36.8],[19.9,33.9],[18.3,28.9],[19.2,24.1],[22.6,20.7],[28.2,19.6],[34.1,20.7],[38.0,24.2],[40.2,33.3],[40.3,55.7]],[[37.9,53.3],[73.2,53.3]],[[70.7,18.8],[70.2,82.0]],[[53.4,21.3],[84.8,20.8]]],"म":[[[31.1,53.0],[71.5,53.0]],[[33.8,15.8],[33.8,55.6]],[[68.9,15.8],[68.4,84.0]],[[15.5,18.3],[84.3,17.8]]],"य":[[[35.8,16.0],[39.9,30.4],[39.7,38.0],[36.5,42.6],[27.9,46.9],[24.7,50.2]],[[26.0,46.0],[27.5,53.8],[29.3,57.6],[33.6,62.5],[38.6,65.2],[45.4,66.3],[51.9,66.0],[69.6,60.1]],[[67.9,15.9],[67.3,83.9]],[[16.7,18.3],[83.1,17.8]]],"र":[[[57.6,15.9],[59.4,32.3],[56.8,41.9],[49.4,48.5],[37.3,50.6]],[[39.9,47.9],[39.9,52.1],[41.8,59.1],[46.9,65.3],[61.8,79.6],[69.7,79.5]],[[27.0,18.3],[72.8,17.8]]],"ल":[[[52.5,47.5],[44.2,42.1],[36.4,40.7],[28.8,42.8],[24.0,48.6],[23.1,56.1],[25.6,64.8],[31.7,72.0],[41.5,78.6]],[[51.3,44.1],[47.8,58.0]],[[48.7,46.9],[60.0,41.5],[73.3,40.7]],[[71.1,18.9],[70.7,79.6]],[[15.1,20.9],[84.7,20.5]]],"व":[[[55.8,37.1],[40.9,36.9],[31.9,40.8],[28.8,44.7],[27.4,49.0],[27.2,54.0],[28.8,60.2],[34.3,65.9],[44.3,68.3],[52.6,67.4],[68.1,61.9]],[[66.4,16.0],[65.9,84.0]],[[18.2,18.3],[81.6,17.8]]],"श":[[[37.2,40.2],[28.8,38.0],[24.6,34.4],[23.3,27.8],[24.2,24.4],[26.4,21.6],[29.9,19.7],[35.4,19.2],[40.5,20.0],[44.6,22.5],[47.0,25.6],[48.6,30.5],[49.2,35.7],[48.3,42.4],[46.3,47.6],[42.9,52.5],[31.5,59.7],[25.6,59.7],[19.3,55.6]],[[30.3,57.9],[33.8,65.1],[46.1,80.8]],[[58.0,19.9],[84.8,19.9]],[[70.5,18.4],[70.0,82.0]]],"ष":[[[16.8,18.3],[27.8,17.9],[33.6,21.5],[59.3,52.9],[63.5,56.9],[66.9,58.4],[67.1,83.9]],[[67.6,16.1],[67.3,55.8],[55.6,62.5],[43.2,63.8],[35.1,60.7],[30.7,53.7],[29.4,43.8],[30.1,21.8],[36.9,17.8],[83.1,17.8]]],"स":[[[24.1,50.1],[38.4,48.4],[43.9,50.8],[51.0,52.1],[73.4,51.3]],[[27.1,48.0],[25.9,52.4],[27.3,58.0],[31.6,64.2],[43.6,77.0],[51.9,78.1]],[[39.9,18.6],[41.6,34.6],[38.2,50.3]],[[71.1,18.6],[70.7,79.9]],[[15.1,20.5],[84.8,20.0]]],"ह":[[[40.2,48.0],[35.0,58.5],[34.7,62.4],[36.0,67.9],[41.9,74.4],[56.9,82.2]],[[62.2,15.7],[61.6,31.7],[42.1,32.3],[38.1,33.5],[35.8,35.5],[34.8,38.8],[35.6,42.9],[40.6,51.5]],[[37.6,50.0],[52.1,48.3],[58.6,49.2],[63.2,51.8],[65.0,54.3],[65.9,58.4],[64.4,64.7],[61.5,67.2],[53.9,66.4]],[[25.2,17.5],[74.6,17.1]]],"त्र":[[[23.6,40.7],[35.2,37.8],[45.0,39.0],[52.6,44.7],[62.2,56.2]],[[28.4,72.8],[57.0,57.8],[60.4,54.8],[67.7,54.5]],[[66.2,16.0],[65.7,83.8]],[[18.4,18.3],[81.4,17.8]]],"ज्ञ":[[[23.6,40.5],[31.8,36.6],[71.1,36.2]],[[37.0,35.2],[40.3,41.7],[45.8,46.4],[47.9,49.6],[49.0,55.6],[47.8,60.8],[43.7,65.2],[34.4,67.7],[30.7,67.0],[24.4,62.0]],[[34.8,65.7],[36.8,73.2],[44.5,82.5]],[[69.0,15.8],[68.5,76.5]],[[17.2,17.9],[82.6,17.4]]]}};
+
+/* =========================================================
+   LANGUAGE DATA  (char | picture word | emoji | spoken name | phonics sound)
+   ========================================================= */
+const parse = t => t.trim().split("\n").map(l => { const a = l.split("|"); return {c:a[0], w:a[1]||"", e:a[2]||"", say:a[3]||a[0], snd:a[4]||""}; });
+const lower = arr => arr.map(o => ({...o, c:o.c.toLowerCase(), w:o.w.toLowerCase()}));
+
+const EN = `A|Apple|🍎|ay|ah
+B|Ball|⚽|bee|buh
+C|Cat|🐱|see|kuh
+D|Dog|🐶|dee|duh
+E|Egg|🥚|ee|eh
+F|Fish|🐟|eff|fff
+G|Grapes|🍇|gee|guh
+H|Hat|👒|aitch|huh
+I|Ice cream|🍦|eye|ih
+J|Juice|🧃|jay|juh
+K|Kite|🪁|kay|kuh
+L|Lion|🦁|ell|lll
+M|Moon|🌙|em|mmm
+N|Nose|👃|en|nnn
+O|Orange|🍊|oh|aw
+P|Pig|🐷|pee|puh
+Q|Queen|👑|cue|kwuh
+R|Rainbow|🌈|are|rrr
+S|Sun|☀️|ess|sss
+T|Tree|🌳|tee|tuh
+U|Umbrella|☂️|you|uh
+V|Van|🚐|vee|vvv
+W|Watch|⌚|double you|wuh
+X|Box|📦|ex|ks
+Y|Yo-yo|🪀|why|yuh
+Z|Zebra|🦓|zee|zzz`;
+const EN_NUM = `0|Zero|⭕|zero
+1|One|🍎|one
+2|Two|🍎🍎|two
+3|Three|🍎🍎🍎|three
+4|Four|🍎🍎🍎🍎|four
+5|Five|🖐️|five
+6|Six|🐞🐞🐞|six
+7|Seven|🌈|seven
+8|Eight|🐙|eight
+9|Nine|🐱|nine`;
+const ES = `A|Avión|✈️|a
+B|Barco|🚢|be
+C|Casa|🏠|ce
+D|Dado|🎲|de
+E|Elefante|🐘|e
+F|Fresa|🍓|efe
+G|Gato|🐱|ge
+H|Helado|🍦|hache
+I|Isla|🏝️|i
+J|Jirafa|🦒|jota
+K|Koala|🐨|ka
+L|Luna|🌙|ele
+M|Manzana|🍎|eme
+N|Nube|☁️|ene
+Ñ|Piña|🍍|eñe
+O|Oso|🐻|o
+P|Perro|🐶|pe
+Q|Queso|🧀|cu
+R|Rana|🐸|erre
+S|Sol|☀️|ese
+T|Tren|🚂|te
+U|Uva|🍇|u
+V|Vaca|🐄|uve
+W|Waffle|🧇|doble ve
+X|Xilófono|🎶|equis
+Y|Yoyó|🪀|i griega
+Z|Zapato|👟|zeta`;
+const HI_SWAR = `अ|अनानास|🍍
+आ|आम|🥭
+इ|इंजन|🚂
+ई|ईंट|🧱
+उ|उल्लू|🦉
+ऊ|ऊन|🧶
+ऋ|ऋषि|🧘
+ए|एक|1️⃣
+ऐ|ऐनक|👓
+ओ|ओस|💧
+औ|औजार|🔧
+अं|अंगूर|🍇`;
+const HI_VY = `क|कबूतर|🕊️
+ख|खरगोश|🐰
+ग|गाय|🐄
+घ|घर|🏠
+ङ|पतङ्ग|🪁
+च|चम्मच|🥄
+छ|छतरी|☂️
+ज|जहाज|🚢
+झ|झंडा|🚩
+ञ|पञ्च|🖐️
+ट|टमाटर|🍅
+ठ|ठंडा|🧊
+ड|डाक|📮
+ढ|ढोल|🥁
+ण|बाण|🏹
+त|तरबूज|🍉
+थ|थैला|👜
+द|दरवाजा|🚪
+ध|धागा|🧵
+न|नल|🚰
+प|पतंग|🪁
+फ|फूल|🌸
+ब|बतख|🦆
+भ|भालू|🐻
+म|मछली|🐟
+य|यान|🚀
+र|रोटी|🫓
+ल|लहर|🌊
+व|वन|🌲
+श|शेर|🦁
+ष|षट्कोण|⬢
+स|सेब|🍎
+ह|हाथी|🐘
+त्र|त्रिकोण|🔺
+ज्ञ|ज्ञान|📚`;
+const TA_UYIR = `அ|அம்மா|👩
+ஆ|ஆடு|🐐
+இ|இலை|🍃
+ஈ|ஈ|🪰
+உ|உலகம்|🌍
+ஊ|ஊசி|🪡
+எ|எலி|🐭
+ஏ|ஏணி|🪜
+ஐ|ஐந்து|🖐️
+ஒ|ஒட்டகம்|🐪
+ஓ|ஓடம்|🛶
+ஔ|ஔவையார்|👵`;
+const TA_MEI = `க|கண்|👁️
+ங|சிங்கம்|🦁
+ச|சங்கு|🐚
+ஞ|ஞாயிறு|☀️
+ட|பட்டம்|🪁
+ண|மணி|🔔
+த|தக்காளி|🍅
+ந|நரி|🦊
+ப|பூனை|🐱
+ம|மரம்|🌳
+ய|யானை|🐘
+ர|ரோஜா|🌹
+ல|லாரி|🚚
+வ|வாத்து|🦆
+ழ|மழை|🌧️
+ள|பள்ளி|🏫
+ற|நாற்காலி|🪑
+ன|மீன்|🐟`;
+
+const PL_SHAPES = `circle|Circle|⚽|Circle|A circle is round, like a ball.
+square|Square|🪟|Square|A square has four equal sides, like a window.
+triangle|Triangle|🍕|Triangle|A triangle has three corners, like a slice of pizza.
+rectangle|Rectangle|🚪|Rectangle|A rectangle is long, like a door.
+oval|Oval|🥚|Oval|An oval is round and long, like an egg.
+star|Star|⭐|Star|A star twinkles in the sky.
+heart|Heart|❤️|Heart|A heart is for love.
+diamond|Diamond|💎|Diamond|A diamond sparkles.`;
+const PL_LINES = `down|Down line|🌧️|Down line|A line going down, like rain.
+across|Across line|🛤️|Across line|A line going across, like a road.
+slant|Slanted line|🛝|Slanted line|A slanted line, like a slide.
+zigzag|Zigzag|⚡|Zigzag|A zigzag, like lightning.
+wave|Wave|🌊|Wave|A wavy line, like the sea.
+spiral|Spiral|🐌|Spiral|A spiral, like a snail shell.`;
+const LANGS = [
+  {id:"en", name:"English", native:"English", glyph:"Aa", tts:"en-US", font:"Andika", group:"latin", color:"#ff6b6b", praise:"Great job!", sets:[
+    {label:"ABC", sub:"Capitals", items:parse(EN)}, {label:"abc", sub:"Small", items:lower(parse(EN))}, {label:"123", sub:"Numbers", items:parse(EN_NUM)}]},
+  {id:"play", name:"Shapes & Lines", native:"Shapes", glyph:"◯", tts:"en-US", font:"Baloo 2", group:"play", color:"#00a6a6", praise:"Great job!", sets:[
+    {label:"Shapes", sub:"Shapes", items:parse(PL_SHAPES)}, {label:"Lines", sub:"Lines", items:parse(PL_LINES)}]},
+  {id:"ta", name:"Tamil", native:"தமிழ்", glyph:"அ", tts:"ta-IN", font:"Baloo Thambi 2", group:"ta", color:"#1fb87f", praise:"அருமை!", sets:[
+    {label:"உயிர்", sub:"Vowels", items:parse(TA_UYIR)}, {label:"மெய்", sub:"Consonants", items:parse(TA_MEI)}]},
+  {id:"hi", name:"Hindi", native:"हिन्दी", glyph:"अ", tts:"hi-IN", font:"Baloo 2", group:"hi", color:"#ff9f1c", praise:"शाबाश!", sets:[
+    {label:"स्वर", sub:"Vowels", items:parse(HI_SWAR)}, {label:"व्यंजन", sub:"Consonants", items:parse(HI_VY)}]},
+  {id:"es", name:"Spanish", native:"Español", glyph:"Ññ", tts:"es-ES", font:"Andika", group:"latin", color:"#7a5cff", praise:"¡Muy bien!", sets:[
+    {label:"ABC", sub:"Mayúsculas", items:parse(ES)}, {label:"abc", sub:"Minúsculas", items:lower(parse(ES))}]},
+];
+
+/* =========================================================
+   STATE
+   ========================================================= */
+const KEY = "littleletters.v2";
+const S = {lang:null, set:0, mode:"both", lock:true, music:true, level:"normal", phonics:false, rec:true, voice:{}, prog:{}, stars:0};
+try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch(e){}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} };
+const $ = id => document.getElementById(id);
+function glyphHTML(it){
+  const raw = (ST.play || {})[it.c];
+  if (L().group !== "play" || !raw) return esc(it.c);
+  const d = raw[0].map((q,i) => (i ? "L" : "M") + q[0] + " " + q[1]).join("");
+  return `<svg viewBox="0 0 100 100" width="52" height="52" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+}
+const L = () => LANGS.find(l => l.id === S.lang && !l.parked) || LANGS[0];
+const setObj = () => L().sets[Math.min(S.set, L().sets.length-1)];
+const pk = (c) => S.lang + "/" + S.set + "/" + c;
+const starsOf = c => S.prog[pk(c)] || 0;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const COLORS = ["#ff6b6b","#ff9f1c","#1fb87f","#2ea8ff","#7a5cff","#ff5fa2"];
+const starSvg = on => `<svg viewBox="0 0 100 100"><use href="#star-${on?"on":"off"}"/></svg>`;
+const esc = s => s.replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+function hl(word, c){
+  const i = word.toLowerCase().indexOf(c.toLowerCase());
+  if (i < 0) return esc(word);
+  return esc(word.slice(0,i)) + `<span class="hl">${esc(word.slice(i, i+c.length))}</span>` + esc(word.slice(i+c.length));
+}
+
+/* =========================================================
+   SOUND EFFECTS + MUSIC
+   ========================================================= */
+let AC = null, master = null;
+function audio(){
+  try {
+    if (!AC){
+      AC = new (window.AudioContext || window.webkitAudioContext)();
+      master = AC.createGain(); master.gain.value = 1; master.connect(AC.destination);
+    }
+    if (AC.state === "suspended") AC.resume();
+  } catch(e){}
+  return AC;
+}
+function tone(freqs, step, type, vol, len){
+  const ac = audio(); if (!ac) return;
+  freqs.forEach((fr, i) => {
+    const t = ac.currentTime + i*step, o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.value = fr;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t+0.02); g.gain.exponentialRampToValueAtTime(0.0001, t+len);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t+len+0.05);
+  });
+}
+function celebrate(){
+  const ac = audio(); if (!ac) return; const t0 = ac.currentTime + 0.02;
+  const bell = (f, t, len, vol) => [1, 2.01, 3.02].forEach((h, i) => {
+    const o = ac.createOscillator(), g = ac.createGain(); o.type = "sine"; o.frequency.value = f*h;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol/(i+1.6), t+0.012); g.gain.exponentialRampToValueAtTime(0.0001, t+len);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t+len+0.05);
+  });
+  /* magic swell */
+  const nb = ac.createBuffer(1, ac.sampleRate*0.7, ac.sampleRate), nd = nb.getChannelData(0); for (let k = 0; k < nd.length; k++) nd[k] = Math.random()*2-1;
+  const ns = ac.createBufferSource(); ns.buffer = nb; const nf = ac.createBiquadFilter(); nf.type = "bandpass"; nf.Q.value = 1.2;
+  nf.frequency.setValueAtTime(500, t0); nf.frequency.exponentialRampToValueAtTime(6000, t0+0.5);
+  const ng = ac.createGain(); ng.gain.setValueAtTime(0.0001, t0); ng.gain.exponentialRampToValueAtTime(0.16, t0+0.35); ng.gain.exponentialRampToValueAtTime(0.0001, t0+0.7);
+  ns.connect(nf); nf.connect(ng); ng.connect(master); ns.start(t0);
+  /* rising arpeggio */
+  [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568].forEach((f, i) => bell(f, t0+0.12+i*0.075, 1.1, 0.24));
+  bell(2093, t0+0.62, 1.4, 0.2);
+  /* falling stars: tiny glissandos */
+  for (let i = 0; i < 9; i++){
+    const t = t0 + 0.7 + i*0.16 + Math.random()*0.05, f = 3200 - Math.random()*900;
+    const o = ac.createOscillator(), g = ac.createGain(); o.type = "sine"; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f*0.45, t+0.32);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.07, t+0.02); g.gain.exponentialRampToValueAtTime(0.0001, t+0.34);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t+0.4);
+    bell([1568,1760,2093,1318,1976][i%5], t+0.05, 0.6, 0.09);
+  }
+}
+const chime = () => tone([523,659,784,1047,1319], 0.11, "triangle", 0.28, 0.5);
+const boop  = () => tone([392,294], 0.16, "sine", 0.22, 0.3);
+const tick  = () => tone([988], 0, "sine", 0.1, 0.12);
+
+/* Background music: a soft music-box lullaby made on the fly (C major pentatonic over C - Am - F - G). */
+const Music = {gain:null, timer:null, next:0, step:0, last:5, ducked:0, run:false};
+const NOTE = m => 440 * Math.pow(2, (m - 69) / 12);
+const CHORDS = [[48,52,55],[45,48,52],[41,45,48],[43,47,50]];            // C  Am  F  G (low)
+const SCALE = [72,74,76,79,81,84,86,88];                                 // C5 D5 E5 G5 A5 C6 D6 E6
+function musicStart(){
+  const ac = audio(); if (!ac || Music.run || !S.music) return;
+  Music.run = true;
+  Music.gain = ac.createGain(); Music.gain.gain.value = 0.0001;
+  const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 3200;
+  const dl = ac.createDelay(1); dl.delayTime.value = 0.375; const fb = ac.createGain(); fb.gain.value = 0.3;
+  const wet = ac.createGain(); wet.gain.value = 0.35;
+  Music.gain.connect(lp); lp.connect(master);
+  Music.gain.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(lp);
+  Music.gain.gain.setTargetAtTime(0.13, ac.currentTime, 1.5);
+  Music.next = ac.currentTime + 0.15; Music.step = 0;
+  Music.timer = setInterval(() => {
+    while (Music.next < ac.currentTime + 0.4){ musicStep(Music.step++, Music.next); Music.next += 0.3125; }  // 8th notes at 96 bpm
+  }, 90);
+}
+function musicStop(){
+  if (!Music.run) return; Music.run = false; clearInterval(Music.timer);
+  const g = Music.gain, ac = AC; if (g && ac){ g.gain.setTargetAtTime(0.0001, ac.currentTime, 0.3); setTimeout(() => { try { g.disconnect(); } catch(e){} }, 1500); }
+}
+function note(midi, t, len, vol, type){
+  const ac = AC, o = ac.createOscillator(), o2 = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.value = NOTE(midi); o2.type = "sine"; o2.frequency.value = NOTE(midi) * 2.003;
+  const g2 = ac.createGain(); g2.gain.value = type === "sine" ? 0 : 0.25;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+  o.connect(g); o2.connect(g2); g2.connect(g); g.connect(Music.gain);
+  o.start(t); o2.start(t); o.stop(t + len + 0.05); o2.stop(t + len + 0.05);
+}
+function musicStep(n, t){
+  const bar = Math.floor(n / 8) % 4, pos = n % 8, ch = CHORDS[bar];
+  if (pos === 0){ ch.forEach(m => note(m, t, 2.4, 0.16, "sine")); note(ch[0] - 12, t, 1.2, 0.22, "sine"); }
+  if (pos === 4) note(ch[0] - 12, t, 0.9, 0.16, "sine");
+  if (pos % 2 === 0 || Math.random() < 0.3){
+    if (Math.random() < 0.72){
+      const tones = ch.map(m => (m % 12));
+      let i = Music.last + [-2,-1,-1,0,1,1,2][Math.floor(Math.random()*7)];
+      i = Math.max(0, Math.min(SCALE.length - 1, i));
+      if (pos === 0) { const k = SCALE.findIndex(m => tones.includes(m % 12) && Math.abs(SCALE.indexOf(m) - i) < 2); if (k >= 0) i = k; }
+      Music.last = i; note(SCALE[i], t, 1.1, 0.2, "triangle");
+    }
+  }
+}
+function duck(on){
+  if (!Music.gain || !AC) return;
+  Music.gain.gain.setTargetAtTime(on ? 0.035 : 0.13, AC.currentTime, 0.12);
+}
+function setMusic(on){ S.music = on; save(); on ? musicStart() : musicStop(); paintMusic(); }
+function paintMusic(){ document.querySelectorAll("#musicH").forEach(b => b.classList.toggle("muted", !S.music)); $("swMusic").setAttribute("aria-pressed", S.music); }
+addEventListener("pointerdown", () => { audio(); if (S.music) musicStart(); }, {passive:true});
+$("musicH").onclick = () => setMusic(!S.music);
+$("swMusic").onclick = () => setMusic(!S.music);
+$("swRec").onclick = () => { S.rec = !S.rec; save(); paintSheet(); speakItem(setObj().items[0], false); };
+
+/* =========================================================
+   VOICE  (optional recorded clips first, then the best voice on the device)
+   ========================================================= */
+let voices = [], clips = {};
+function loadVoices(){ try { voices = speechSynthesis.getVoices() || []; } catch(e){ voices = []; } }
+loadVoices(); try { speechSynthesis.addEventListener("voiceschanged", loadVoices); } catch(e){}
+fetch("audio/manifest.json").then(r => r.ok ? r.json() : {}).then(m => { clips = m || {}; }).catch(() => {});
+function vscore(v, tag){
+  const l = v.lang.toLowerCase().replace("_","-"), t = tag.toLowerCase(), b = t.split("-")[0];
+  let s;
+  if (l === t) s = 40; else if (l.startsWith(b)) s = 20; else return -1;
+  if (/natural|neural|online|premium|enhanced|siri/i.test(v.name)) s += 30;
+  if (/google/i.test(v.name)) s += 25;
+  if (/compact|espeak/i.test(v.name)) s -= 25;
+  if (v.localService === false) s += 5;
+  return s;
+}
+const voiceList = tag => voices.map(v => ({v, s:vscore(v, tag)})).filter(o => o.s >= 0).sort((a,b) => b.s - a.s);
+function voiceFor(tag){
+  const list = voiceList(tag), pick = S.voice[tag];
+  return (pick && list.find(o => o.v.name === pick) || list[0] || {}).v;
+}
+let curAudio = null, pending = null;
+function stopVoice(){
+  try { speechSynthesis.cancel(); } catch(e){}
+  if (curAudio){ try { curAudio.pause(); } catch(e){} curAudio = null; }
+  duck(false);
+  if (pending){ const f = pending; pending = null; f(); }
+}
+function speakTTS(parts, fin){
+  const list = parts.filter(p => p.t); if (!list.length) return fin();
+  setTimeout(() => {
+    try {
+      list.forEach((p, i) => {
+        const u = new SpeechSynthesisUtterance(p.t); u.lang = p.l || L().tts; u.rate = p.r || 0.6; u.pitch = 1;
+        const v = voiceFor(u.lang); if (v) u.voice = v;
+        u.onstart = () => duck(true);
+        u.onend = u.onerror = () => { if (i === list.length - 1) fin(); };
+        speechSynthesis.speak(u);
+      });
+    } catch(e){ fin(); }
+  }, 40);
+}
+/* say() returns a promise that resolves when the voice has finished */
+function say(parts, clipKey){
+  stopVoice();
+  return new Promise(res => {
+    let done = false;
+    const fin = () => { if (done) return; done = true; if (pending === fin) pending = null; duck(false); res(); };
+    pending = fin; setTimeout(fin, 15000);
+    if (S.rec && clipKey && clips[clipKey]){
+      try {
+        const a = new Audio("audio/" + clips[clipKey]); a.playbackRate = /^(en|play|mg)\//.test(clipKey) ? 1 : 0.9; a.preservesPitch = true; curAudio = a; duck(true);
+        a.onended = () => { if (curAudio === a) curAudio = null; fin(); };
+        a.onerror = () => { if (curAudio === a) curAudio = null; speakTTS(parts, fin); };
+        const p = a.play(); if (p && p.catch) p.catch(() => { if (curAudio === a) curAudio = null; speakTTS(parts, fin); });
+        return;
+      } catch(e){}
+    }
+    speakTTS(parts, fin);
+  });
+}
+/* full = false: just the letter (its name, or its sound when Phonetics is on).  full = true: "A for apple". */
+function speakItem(it, full){
+  const lg = L(), id = lg.id;
+  if (id !== "en" && id !== "play") return sleep(250);   /* other languages: writing practice only, no sound */
+  const ph = S.phonics && id === "en" && !!it.snd && /[a-z]/i.test(it.c);
+  const key = id + "/" + it.c + ((ph || full) ? "+" : "") + (ph ? "p" : "") + (full ? "w" : "");
+  let p;
+  if (id === "en"){
+    if (/[0-9]/.test(it.c)) p = [{t:it.say}];
+    else if (ph) p = full ? [{t:it.snd}, {t:it.snd}, {t:it.w}] : [{t:it.snd}];
+    else p = full ? [{t:it.say}, {t:"for"}, {t:it.w}] : [{t:it.say}];
+  } else p = full ? [{t:it.say}, {t:it.snd}] : [{t:it.say}];
+  return say(p, key);
+}
+/* praise: a happy sparkle sound, stars falling, then one short spoken line */
+const PRAISE = {
+  en:{lines:["Hey, you got it!","Great job!","Well done!"], next:"Let's go to the next one, or try this one again!"},
+  es:{lines:["¡Lo lograste!","¡Muy bien!","¡Buen trabajo!"], next:"¡Vamos a la siguiente, o intenta esta otra vez!"},
+  hi:{lines:["शाबाश!","बहुत बढ़िया!","वाह!"], next:"चलो अगले पर चलें, या इसे फिर से करें!"},
+  ta:{lines:["அருமை!","மிக நன்று!","சபாஷ்!"], next:"அடுத்ததற்குப் போகலாம், அல்லது இதையே மீண்டும் செய்யலாம்!"}};
+const NEXTLBL = {en:["Next","Again"], es:["Siguiente","Otra vez"], hi:["अगला","फिर से"], ta:["அடுத்தது","மீண்டும்"]};
+async function praise(){
+  const id = "en", P = PRAISE[id], i = Math.floor(Math.random() * P.lines.length), key = id + "/praise" + i;
+  celebrate(); starRain();
+  await sleep(450);
+  await say([{t:P.lines[i]}], key);
+}
+
+/* =========================================================
+   CONFETTI
+   ========================================================= */
+const fxc = $("fx"), fctx = fxc.getContext("2d");
+let parts = [], fxRun = false;
+function fxSize(){ const d = Math.min(devicePixelRatio||1, 2); fxc.width = innerWidth*d; fxc.height = innerHeight*d; fctx.setTransform(d,0,0,d,0,0); }
+addEventListener("resize", fxSize); fxSize();
+function confetti(n = 90, x = innerWidth/2, y = innerHeight*0.45){
+  n = reduced ? Math.round(n/4) : n;
+  for (let i = 0; i < n; i++){
+    const a = Math.random()*Math.PI*2, sp = 4 + Math.random()*9;
+    parts.push({x, y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp - 6, r:5+Math.random()*7, c:COLORS[i%COLORS.length], rot:Math.random()*6, vr:(Math.random()-.5)*.4, life:90+Math.random()*50, star:i%5===0});
+  }
+  if (!fxRun){ fxRun = true; requestAnimationFrame(fxLoop); }
+}
+function starRain(n = 46){
+  n = reduced ? Math.round(n/4) : n;
+  for (let i = 0; i < n; i++){
+    parts.push({x:Math.random()*innerWidth, y:-20-Math.random()*innerHeight*0.5, vx:(Math.random()-.5)*1.6, vy:1.5+Math.random()*3, r:9+Math.random()*11, c:COLORS[i%COLORS.length], rot:Math.random()*6, vr:(Math.random()-.5)*.12, life:150+Math.random()*70, star:true, rain:true});
+  }
+  if (!fxRun){ fxRun = true; requestAnimationFrame(fxLoop); }
+}
+function fxLoop(){
+  fctx.clearRect(0,0,innerWidth,innerHeight);
+  parts = parts.filter(p => p.life-- > 0 && p.y < innerHeight + 30);
+  for (const p of parts){
+    p.vy += p.rain ? 0.03 : 0.35; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+    fctx.save(); fctx.translate(p.x,p.y); fctx.rotate(p.rot); fctx.fillStyle = p.c; fctx.globalAlpha = Math.min(1, p.life/30);
+    if (p.star){ fctx.beginPath(); for (let k=0;k<10;k++){ const rr = k%2 ? p.r*.5 : p.r*1.4, a = k*Math.PI/5; fctx.lineTo(Math.sin(a)*rr, -Math.cos(a)*rr);} fctx.closePath(); fctx.fill(); }
+    else fctx.fillRect(-p.r/2, -p.r/3, p.r, p.r*.66);
+    fctx.restore();
+  }
+  if (parts.length) requestAnimationFrame(fxLoop); else { fxRun = false; fctx.clearRect(0,0,innerWidth,innerHeight); }
+}
+
+/* =========================================================
+   TODDLER LOCK + PARENT GATE
+   ========================================================= */
+let kidOn = false, wl = null;
+const bu = e => { if (kidOn){ e.preventDefault(); e.returnValue = ""; } };
+const block = e => { if (kidOn) e.preventDefault(); };
+addEventListener("beforeunload", bu);
+addEventListener("contextmenu", block);
+addEventListener("keydown", block, true);
+addEventListener("dragstart", block);
+addEventListener("gesturestart", block);
+document.addEventListener("touchmove", e => { if (kidOn && !e.target.closest("#gate")) e.preventDefault(); }, {passive:false});
+addEventListener("wheel", e => { if (kidOn) e.preventDefault(); }, {passive:false});
+addEventListener("popstate", () => { if (kidOn){ try { history.pushState(null, ""); } catch(e){} } });
+function kidEnter(){
+  kidOn = true; document.documentElement.classList.add("kid");
+  try { const p = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); if (p && p.catch) p.catch(()=>{}); } catch(e){}
+  try { history.pushState(null, ""); } catch(e){}
+  try { navigator.wakeLock && navigator.wakeLock.request("screen").then(l => wl = l).catch(()=>{}); } catch(e){}
+}
+function kidExit(){
+  kidOn = false; document.documentElement.classList.remove("kid");
+  try { if (document.fullscreenElement) document.exitFullscreen().catch(()=>{}); } catch(e){}
+  try { wl && wl.release(); wl = null; } catch(e){}
+}
+function holdToOpen(btn, cb){
+  let t = null;
+  const stop = () => { clearTimeout(t); btn.classList.remove("hold"); };
+  btn.addEventListener("pointerdown", () => { btn.classList.add("hold"); t = setTimeout(() => { stop(); cb(); }, 1200); });
+  ["pointerup","pointerleave","pointercancel"].forEach(ev => btn.addEventListener(ev, stop));
+}
+function openGate(actions){
+  const a = 3 + Math.floor(Math.random()*6), b = 4 + Math.floor(Math.random()*5), ans = a + b;
+  const opts = [...new Set([ans, ans+2, ans-3, ans+4])].sort(() => Math.random()-.5).slice(0,3);
+  if (!opts.includes(ans)) opts[0] = ans;
+  opts.sort(() => Math.random()-.5);
+  const g = $("gate");
+  g.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><h3>For grown-ups</h3><p>Answer to continue.</p><div class="q">${a} + ${b} = ?</div><div class="opts">${opts.map(o => `<button class="btn" data-o="${o}">${o}</button>`).join("")}</div></div>`;
+  g.hidden = false;
+  g.querySelectorAll("[data-o]").forEach(btn => btn.onclick = () => {
+    if (+btn.dataset.o !== ans){ boop(); g.hidden = true; return; }
+    g.querySelector(".sheet").innerHTML = `<h3>Unlocked</h3><p>What would you like to do?</p><div class="acts">${actions.map((x,i) => `<button class="btn ${x.cls||""}" data-a="${i}">${x.label}</button>`).join("")}</div>`;
+    g.querySelectorAll("[data-a]").forEach(b2 => b2.onclick = () => { g.hidden = true; actions[+b2.dataset.a].run(); });
+  });
+}
+
+/* =========================================================
+   SCREENS 1 + 2  (home, language page)
+   ========================================================= */
+function show(id){ ["home","lang"].forEach(x => $(x).hidden = x !== id); scrollTo(0,0); }
+function renderHome(){
+  $("starsH").textContent = S.stars;
+  const c = $("cards"); c.innerHTML = "";
+  const cols = ["#ff6b6b","#ff9f1c","#7a5cff"];
+  const add = (glyph, color, name, sub, font, lid, si) => {
+    const b = document.createElement("button"); b.className = "card";
+    b.innerHTML = `<span class="big" style="background:${color};${glyph.length > 2 ? "font-size:min(10.5vw,44px);" : ""}font-family:'${font}','Baloo 2',sans-serif">${glyph}</span><span class="nm">${name}</span><span class="sub">${sub}</span>`;
+    b.onclick = () => { S.lang = lid; S.set = si; save(); audio(); renderLang(); show("lang"); };
+    c.appendChild(b);
+  };
+  const en = LANGS.find(l => l.id === "en"); en.sets.forEach((st, i) => add(st.label, cols[i%3], st.sub, "", en.font, "en", i));
+  const pl = LANGS.find(l => l.id === "play"); pl.sets.forEach((st, i) => add(i ? "〰" : "◯", i ? "#00a6a6" : "#ff5d8f", st.sub, "", "Baloo 2", "play", i));
+  const addG = (g, col, name, fn) => { const b = document.createElement("button"); b.className = "card"; b.innerHTML = `<span class="big" style="background:${col};font-size:min(15vw,64px)">${g}</span><span class="nm">${name}</span><span class="sub">Game</span>`; b.onclick = () => { audio(); startMg(fn); }; c.appendChild(b); };
+  addG("🧩", "#2ea8ff", "Shape Fit", "fit"); addG("🖐️", "#1fb87f", "Five Senses", "senses");
+  LANGS.filter(l => ["ta","hi","es"].includes(l.id)).forEach(l => add(l.glyph, l.color, l.name, l.native, l.font, l.id, 0));
+  paintMusic();
+}
+function speakHello(){ const it = setObj().items[0]; if (it) speakItem(it, false); }
+function renderLang(){
+  const lg = L();
+  $("lang").style.setProperty("--accent", lg.color);
+  $("ttl").innerHTML = `${lg.name}<small>${lg.native}</small>`;
+  $("gameBtn").hidden = !["en","play"].includes(lg.id);
+  const pills = $("pills"); pills.innerHTML = ""; pills.hidden = lg.sets.length < 2;
+  lg.sets.forEach((s, i) => {
+    const b = document.createElement("button"); b.className = "pill"; b.setAttribute("aria-pressed", i === S.set);
+    b.style.fontFamily = `'${lg.font}','Baloo 2',sans-serif`;
+    b.innerHTML = `${s.label}<small style="font-family:'Baloo 2',sans-serif">${s.sub}</small>`;
+    b.onclick = () => { S.set = i; save(); renderLang(); };
+    pills.appendChild(b);
+  });
+  const grid = $("grid"); grid.innerHTML = "";
+  setObj().items.forEach((it, i) => {
+    const st = starsOf(it.c);
+    const b = document.createElement("button"); b.className = "cell";
+    b.setAttribute("aria-label", (it.w || it.c));
+    b.innerHTML = `<span class="g" style="font-family:'${lg.font}','Baloo 2',sans-serif">${glyphHTML(it)}</span><span class="st">${starSvg(st>=1)}${starSvg(st>=2)}</span>`;
+    b.onclick = () => openAct(i);
+    grid.appendChild(b);
+  });
+}
+$("backL").onclick = () => { renderHome(); show("home"); };
+$("startBtn").onclick = () => {
+  const items = setObj().items, need = S.mode === "trace" ? 1 : 2;
+  const i = items.findIndex(it => starsOf(it.c) < need);
+  openAct(i < 0 ? 0 : i);
+};
+$("gameBtn").onclick = startGame;
+
+/* settings sheet */
+function paintSheet(){
+  document.querySelectorAll("#modes button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === S.mode));
+  document.querySelectorAll("#levels button").forEach(b => b.setAttribute("aria-pressed", b.dataset.l === S.level));
+  $("swLock").setAttribute("aria-pressed", S.lock); $("swRec").setAttribute("aria-pressed", S.rec); $("swMusic").setAttribute("aria-pressed", S.music);
+  const tag = L().tts, list = voiceList(tag), sel = $("voiceSel");
+  sel.innerHTML = list.length ? list.map((o, i) => `<option value="${esc(o.v.name)}">${i === 0 ? "Best: " : ""}${esc(o.v.name)}</option>`).join("") : `<option value="">No ${L().name} voice found</option>`;
+  const cur = voiceFor(tag); if (cur) sel.value = cur.name;
+  if (clips[L().id + "/praise0"]){ $("voiceNote").textContent = "This language uses clear recorded narration. The voice picker only matters if a clip is missing."; return; }
+  $("voiceNote").textContent = list.length ? "Pick the voice you like best. It is saved for this language." : "No " + L().name + " voice found on this device yet. Install one in the device text-to-speech settings.";
+}
+$("gear").onclick = () => { loadVoices(); paintSheet(); $("sheet").hidden = false; };
+$("sheetClose").onclick = () => { $("sheet").hidden = true; };
+document.querySelectorAll("#modes button").forEach(b => b.onclick = () => { S.mode = b.dataset.m; save(); paintSheet(); });
+document.querySelectorAll("#levels button").forEach(b => b.onclick = () => { S.level = b.dataset.l; save(); paintSheet(); });
+$("phBtn").onclick = () => { S.phonics = !S.phonics; save(); paintPh(); speakItem(curItem(), false); };
+$("swLock").onclick = () => { S.lock = !S.lock; save(); paintSheet(); };
+$("voiceSel").onchange = e => { S.voice[L().tts] = e.target.value; save(); };
+$("voiceTest").onclick = () => speakItem(setObj().items[0], true);
+
+/* =========================================================
+   STROKE ENGINE
+   ========================================================= */
+const BR = 5.6;        // crayon width (box units)
+// rc: a guide point counts as covered within rc.  rs: ink further than rs from the letter is "off the line".
+// mean/p/pr/pf: write-mode shape check (average gap, 92nd-percentile gap, per-stroke coverage radius and share)
+const LEVELS = {gentle:{rc:11, rs:17, mean:7, p:13, pr:11, pf:0.7}, normal:{rc:9, rs:15, mean:5, p:10, pr:9, pf:0.75}, strict:{rc:7.5, rs:12, mean:4, p:9, pr:8, pf:0.8}};
+const LV = () => LEVELS[S.level] || LEVELS.normal;
+const dist2 = (a, b) => (a.x-b.x)*(a.x-b.x) + (a.y-b.y)*(a.y-b.y);
+function resample(pts, step){
+  const out = [pts[0]]; let carry = 0;
+  for (let i = 1; i < pts.length; i++){
+    let a = pts[i-1], b = pts[i], d = Math.hypot(b.x-a.x, b.y-a.y);
+    while (carry + d >= step){
+      const t = (step - carry) / d; a = {x:a.x + (b.x-a.x)*t, y:a.y + (b.y-a.y)*t}; out.push(a); d = Math.hypot(b.x-a.x, b.y-a.y); carry = 0;
+    }
+    carry += d;
+  }
+  const last = pts[pts.length-1], e = out[out.length-1];
+  if (Math.hypot(last.x-e.x, last.y-e.y) > step*0.4) out.push(last);
+  return out;
+}
+const tplCache = {};
+function buildTpl(ch){
+  const key = L().group + ch; if (tplCache[key]) return tplCache[key];
+  const raw = (ST[L().group] || {})[ch] || [];
+  const strokes = raw.map(s => {
+    const p = s.map(q => ({x:q[0], y:q[1]}));
+    const len = p.reduce((a, q, i) => i ? a + Math.hypot(q.x-p[i-1].x, q.y-p[i-1].y) : 0, 0);
+    const dot = len < 2;
+    const pts = dot ? [p[0]] : resample(p, 2);
+    return {raw:p, pts, dot, len};
+  });
+  const all = []; strokes.forEach((s, si) => s.pts.forEach(p => all.push({x:p.x, y:p.y, si})));
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  all.forEach(p => { x0 = Math.min(x0,p.x); y0 = Math.min(y0,p.y); x1 = Math.max(x1,p.x); y1 = Math.max(y1,p.y); });
+  const frame = L().group === "play" ? "none" : L().group === "latin" ? (/[a-zñ]/.test(ch) ? "lower" : "caps") : "none";
+  return tplCache[key] = {strokes, all, bb:{x0,y0,x1,y1}, frame};
+}
+
+/* ---------- activity state ---------- */
+const A = {on:false, kid:false, idx:0, items:[], stage:"trace", strokes:[], pid:null, busy:false, fails:0, size:300, dpr:1, tok:0, demoTok:0, idle:null, tpl:null, cov:[], sc:[], n:0, out:0, peekUntil:0};
+const stagesFor = () => S.mode === "both" ? ["trace","write"] : [S.mode];
+const curItem = () => A.items[A.idx];
+const board = $("board"), cG = $("cGuide"), cI = $("cInk"), cD = $("cDemo");
+const gx = cG.getContext("2d"), ix = cI.getContext("2d"), dx = cD.getContext("2d");
+
+function openAct(idx){
+  A.items = setObj().items; A.idx = idx; A.kid = S.lock; A.on = true; A.tok++;
+  $("home").hidden = true; $("lang").hidden = true; $("act").hidden = false;
+  $("lockBtn").hidden = !A.kid; $("backBtn").hidden = A.kid;
+  $("prevBtn").hidden = A.kid; $("nextBtn").hidden = A.kid;
+  $("pips").classList.toggle("kid", A.kid);
+  $("board").style.borderColor = L().color;
+  if (A.kid) kidEnter();
+  $("starsA").textContent = S.stars;
+  startStage(stagesFor()[0]);
+  requestAnimationFrame(paintLoop);
+}
+function paintPh(){
+  const b = $("phBtn"), on = L().id === "en" && !/[0-9]/.test(curItem().c);
+  b.hidden = !on; if (!on) return;
+  b.setAttribute("aria-pressed", S.phonics);
+  b.querySelector("b").textContent = S.phonics ? "ah" : "ay";
+  b.querySelector("small").textContent = S.phonics ? "sound" : "name";
+}
+function startStage(stage){ paintPh();
+  const tok = ++A.tok;
+  A.stage = stage; A.strokes = []; A.fails = 0; A.busy = false; A.pid = null; A.peekUntil = 0; clearTimeout(A.idle);
+  A.demoTok++; dx.clearRect(0, 0, 9999, 9999);
+  $("reward").hidden = true; mascot("idle");
+  A.tpl = buildTpl(curItem().c); resetCov();
+  { const it = curItem(), pl = L().group === "play"; $("cap").textContent = pl ? `${it.e} ${it.w}` : "";
+    const wl = pl ? "Draw" : "Write"; document.querySelectorAll('#pips [data-s="write"], #modes [data-m="write"]').forEach(b => b.textContent = wl); }
+  layout(); redrawInk(); updatePips(); updateMeter();
+  $("meter").style.visibility = stage === "trace" ? "visible" : "hidden";
+  $("doneBtn").hidden = stage !== "write";
+  speakItem(curItem(), false);
+  if (stage === "trace") setTimeout(() => { if (tok === A.tok && !A.strokes.length) demo(); }, 700);
+}
+function layout(){
+  const availH = innerHeight - 66 - 62 - 24 - 84 - 52;
+  const s = Math.max(200, Math.min(innerWidth - 32, availH, 560));
+  A.size = Math.floor(s); A.dpr = Math.min(devicePixelRatio || 1, 2);
+  board.style.width = board.style.height = A.size + "px"; $("meter").style.maxWidth = A.size + "px";
+  [cG, cI, cD].forEach(c => { c.width = c.height = Math.round(A.size * A.dpr); });
+  [gx, ix, dx].forEach(c => c.setTransform(A.dpr * A.size / 100, 0, 0, A.dpr * A.size / 100, 0, 0));   // draw in 0..100 units
+}
+addEventListener("resize", () => { if (A.on){ layout(); redrawInk(); } });
+
+/* coverage bookkeeping (trace) */
+function resetCov(){ A.cov = new Uint8Array(A.tpl.all.length); A.sc = new Array(A.tpl.strokes.length).fill(0); A.n = 0; A.out = 0; }
+function feed(p){
+  const all = A.tpl.all; let md = 1e9;
+  for (let i = 0; i < all.length; i++){
+    const d = dist2(all[i], p); if (d < md) md = d;
+    if (d <= LV().rc*LV().rc && !A.cov[i]){ A.cov[i] = 1; A.sc[all[i].si]++; }
+  }
+  A.n++; const off = md > LV().rs*LV().rs; if (off) A.out++; return off;
+}
+function recompute(){ resetCov(); A.strokes.forEach(st => { st.off = 0; st.s.forEach(p => { if (feed(p)) st.off++; }); }); }
+const strokeDone = si => A.sc[si] / A.tpl.strokes[si].pts.length >= 0.88;
+const coveredFrac = () => A.cov.length ? A.cov.reduce((a, v) => a + v, 0) / A.cov.length : 0;
+function updateMeter(){ $("meterFill").style.width = Math.round(Math.min(1, coveredFrac() / 0.9) * 100) + "%"; }
+
+/* ---------- drawing the guide ---------- */
+function frameLines(c){
+  const f = A.tpl.frame; if (f === "none") return;
+  c.save(); c.lineCap = "round";
+  const line = (y, dash, col, w) => { c.beginPath(); c.setLineDash(dash); c.strokeStyle = col; c.lineWidth = w; c.moveTo(6, y); c.lineTo(94, y); c.stroke(); };
+  if (f === "caps"){ line(18, [1.5, 2.2], "#d3dcf2", 0.7); line(82, [], "#bccbea", 0.9); }
+  else { line(14, [0.6, 2.4], "#e3e9f7", 0.6); line(44, [1.5, 2.2], "#d3dcf2", 0.7); line(74, [], "#bccbea", 0.9); }
+  c.restore();
+}
+function pathOf(c, pts){ c.beginPath(); c.moveTo(pts[0].x, pts[0].y); for (let i = 1; i < pts.length; i++) c.lineTo(pts[i].x, pts[i].y); }
+function paintLoop(now){
+  if (!A.on) return;
+  requestAnimationFrame(paintLoop);
+  if (document.hidden || !A.tpl) return;
+  const c = gx, t = A.tpl; c.clearRect(0, 0, 100, 100); frameLines(c);
+  const showGuide = A.stage === "trace" || performance.now() < A.peekUntil;
+  if (!showGuide) return;
+  const faint = A.stage !== "trace" ? 0.55 : 1;
+  c.save(); c.globalAlpha = faint; c.lineCap = c.lineJoin = "round";
+  const first = t.strokes.findIndex((s, i) => A.stage === "trace" ? !strokeDone(i) : true);
+  t.strokes.forEach((s, i) => {
+    const done = A.stage === "trace" && strokeDone(i);
+    c.strokeStyle = done ? "#c6f1de" : "#e8e1ff"; c.lineWidth = 6.5;
+    if (s.dot){ c.fillStyle = c.strokeStyle; c.beginPath(); c.arc(s.pts[0].x, s.pts[0].y, 3.8, 0, 7); c.fill(); } else { pathOf(c, s.pts); c.stroke(); }
+  });
+  t.strokes.forEach((s, i) => {
+    const done = A.stage === "trace" && strokeDone(i);
+    if (!s.dot){
+      pathOf(c, s.pts); c.setLineDash(done ? [] : [1.6, 2.4]); c.strokeStyle = done ? "#1fb87f" : "#8f78f5"; c.lineWidth = done ? 1.2 : 0.9; c.stroke(); c.setLineDash([]);
+    }
+  });
+  if (A.stage === "trace"){
+    const many = t.strokes.length > 1, pulse = 1 + 0.22 * Math.sin(now / 180);
+    t.strokes.forEach((s, i) => {
+      if (strokeDone(i)) return;
+      const cur = i === first, p = s.pts[0], r = (cur ? 4.2 * pulse : 3.4);
+      c.beginPath(); c.arc(p.x, p.y, r, 0, 7); c.fillStyle = cur ? "#ff6b6b" : "#a995f7"; c.fill();
+      if (many){ c.fillStyle = "#fff"; c.font = "800 4.6px 'Baloo 2', sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(String(i + 1), p.x, p.y + 0.3); }
+      if (cur && !s.dot && s.pts.length > 5){          // direction arrow a little way along the stroke
+        const k = Math.min(s.pts.length - 2, 5), a = s.pts[k], b = s.pts[k + 1], ang = Math.atan2(b.y - a.y, b.x - a.x);
+        c.save(); c.translate(a.x, a.y); c.rotate(ang); c.fillStyle = "#ff6b6b"; c.beginPath(); c.moveTo(3.4, 0); c.lineTo(-2, -2.8); c.lineTo(-2, 2.8); c.closePath(); c.fill(); c.restore();
+      }
+    });
+  }
+  c.restore();
+}
+
+/* ---------- ink ---------- */
+function drawInkStroke(st){
+  ix.strokeStyle = ix.fillStyle = st.c; ix.lineWidth = BR; ix.lineCap = ix.lineJoin = "round";
+  const p = st.p;
+  if (p.length === 1){ ix.beginPath(); ix.arc(p[0].x, p[0].y, BR / 2, 0, 7); ix.fill(); return; }
+  ix.beginPath(); ix.moveTo(p[0].x, p[0].y); for (let i = 1; i < p.length; i++) ix.lineTo(p[i].x, p[i].y); ix.stroke();
+}
+function redrawInk(){ ix.clearRect(0, 0, 100, 100); A.strokes.forEach(drawInkStroke); }
+const unit = e => { const r = cI.getBoundingClientRect(); return {x:(e.clientX - r.left) / r.width * 100, y:(e.clientY - r.top) / r.height * 100}; };
+function addPoint(st, p){
+  const q = st.p[st.p.length - 1], d = Math.hypot(p.x - q.x, p.y - q.y);
+  if (d < 0.4) return;
+  const n = Math.ceil(d / 1.5);
+  for (let i = 1; i <= n; i++){
+    const m = {x:q.x + (p.x - q.x) * i / n, y:q.y + (p.y - q.y) * i / n};
+    st.s.push(m); if (A.stage === "trace" && feed(m)) st.off++;
+  }
+  st.p.push(p);
+  ix.strokeStyle = st.c; ix.lineWidth = BR; ix.lineCap = "round"; ix.beginPath(); ix.moveTo(q.x, q.y); ix.lineTo(p.x, p.y); ix.stroke();
+}
+let lastMeter = 0;
+cI.addEventListener("pointerdown", e => {
+  if (A.busy || A.pid !== null || $("reward").hidden === false) return;
+  e.preventDefault(); A.pid = e.pointerId; try { cI.setPointerCapture(e.pointerId); } catch(_){}
+  clearTimeout(A.idle); A.demoTok++; dx.clearRect(0, 0, 100, 100);
+  const p = unit(e), st = {c:COLORS[A.strokes.length % COLORS.length], p:[p], s:[p], off:0};
+  A.strokes.push(st); drawInkStroke(st);
+  if (A.stage === "trace" && feed(p)) st.off++;
+});
+cI.addEventListener("pointermove", e => {
+  if (e.pointerId !== A.pid) return;
+  addPoint(A.strokes[A.strokes.length - 1], unit(e));
+  const now = performance.now(); if (A.stage === "trace" && now - lastMeter > 120){ lastMeter = now; updateMeter(); }
+});
+const endStroke = e => { if (e.pointerId !== A.pid) return; A.pid = null; afterStroke(); };
+cI.addEventListener("pointerup", endStroke);
+cI.addEventListener("pointercancel", endStroke);
+
+/* ---------- checking ---------- */
+function afterStroke(){
+  const st = A.strokes[A.strokes.length - 1]; if (!st) return;
+  if (A.stage === "trace"){
+    if (st.off / Math.max(1, st.s.length) > 0.5){            // this stroke wandered off the letter: take it back
+      A.strokes.pop(); recompute(); redrawInk(); updateMeter(); return tryAgain("Follow the dotted line");
+    }
+    updateMeter(); tick();
+    const all = A.tpl.strokes.every((s, i) => strokeDone(i));
+    if (all){
+      if (A.out / Math.max(1, A.n) <= 0.25) return success();
+      return tryAgain("Stay on the line", true);
+    }
+  } else {
+    tick(); clearTimeout(A.idle); const tok = A.tok;
+    A.idle = setTimeout(() => { if (tok === A.tok && !A.busy && gradeWrite().ok) success(); }, 1800);
+  }
+}
+const pct = (arr, q) => { const a = [...arr].sort((x, y) => x - y); return a[Math.min(a.length - 1, Math.floor(q * (a.length - 1) + 0.5))]; };
+function gradeWrite(){
+  const lv = LV(), m0 = [];
+  A.strokes.forEach(s => s.s.forEach(p => m0.push(p)));
+  if (m0.length < 4) return {ok:false, empty:true};
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  m0.forEach(p => { x0 = Math.min(x0,p.x); y0 = Math.min(y0,p.y); x1 = Math.max(x1,p.x); y1 = Math.max(y1,p.y); });
+  const tb = A.tpl.bb, iw = Math.max(x1-x0, 1), ih = Math.max(y1-y0, 1), tw = Math.max(tb.x1-tb.x0, 1), th = Math.max(tb.y1-tb.y0, 1);
+  if (Math.min(iw, ih, tw, th) > 12 && Math.abs(Math.log((iw / ih) / (tw / th))) > 0.55) return {ok:false, why:"shape"};   // wrong proportions (h vs n, i vs l ...)
+  const k = Math.max(tw, th) / Math.max(iw, ih);                 // same shape at any size or position
+  const icx = (x0+x1)/2, icy = (y0+y1)/2, tcx = (tb.x0+tb.x1)/2, tcy = (tb.y0+tb.y1)/2;
+  const map = p => ({x:(p.x-icx)*k + tcx, y:(p.y-icy)*k + tcy});
+  const all = A.tpl.all, ts = A.tpl.strokes;
+  const near = (p, list) => { let md = 1e9; for (const t of list){ const d = dist2(p, t); if (d < md) md = d; } return Math.sqrt(md); };
+  const inkM = A.strokes.map(s => s.s.map(map)), m = [].concat(...inkM);
+  const t2i = all.map(t => near(t, m)), i2t = m.map(q => near(q, all));
+  const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+  if (mean(t2i) > lv.mean || mean(i2t) > lv.mean || pct(t2i, 0.92) > lv.p || pct(i2t, 0.92) > lv.p) return {ok:false, why:"gap"};
+  // every stroke of the letter must be there
+  for (let i = 0; i < ts.length; i++){
+    if (ts[i].dot) continue;
+    const idx = []; all.forEach((t, j) => { if (t.si === i) idx.push(j); });
+    if (idx.filter(j => t2i[j] <= lv.pr).length / idx.length < lv.pf) return {ok:false, why:"missing"};
+  }
+  // dots (i, j, anusvara ...) need a small separate mark in the right place
+  for (let i = 0; i < ts.length; i++){
+    if (!ts[i].dot) continue;
+    const ok = A.strokes.some((s, j) => {
+      let a0 = 1e9, b0 = 1e9, a1 = -1e9, b1 = -1e9; s.s.forEach(p => { a0 = Math.min(a0,p.x); b0 = Math.min(b0,p.y); a1 = Math.max(a1,p.x); b1 = Math.max(b1,p.y); });
+      if (Math.max(a1 - a0, b1 - b0) > 10) return false;
+      const c = {x:inkM[j].reduce((u, p) => u + p.x, 0) / inkM[j].length, y:inkM[j].reduce((u, p) => u + p.y, 0) / inkM[j].length};
+      return Math.sqrt(dist2(c, ts[i].pts[0])) <= 14;
+    });
+    if (!ok) return {ok:false, why:"dot"};
+  }
+  // no stray marks
+  let o = 0;
+  for (const st of inkM){ const offs = st.filter(q => near(q, all) > 10).length; if (offs / st.length > 0.7){ return {ok:false, why:"extra"}; } o += offs; }
+  return {ok:true};
+}
+function tryAgain(msg, wipe){
+  if (A.busy) return;
+  A.fails++; boop(); mascot("try");
+  if (wipe){ A.strokes = []; recompute(); redrawInk(); updateMeter(); }
+  if (A.stage === "write" && A.fails >= 2) A.peekUntil = performance.now() + 2200;
+}
+
+/* ---------- show me ---------- */
+async function demo(){
+  const tok = ++A.demoTok, t = A.tpl; if (!t) return;
+  dx.clearRect(0, 0, 100, 100);
+  const drawDone = n => { dx.save(); dx.lineCap = dx.lineJoin = "round"; dx.strokeStyle = "#ff9f1c"; dx.lineWidth = 3.8; dx.globalAlpha = 0.85;
+    for (let i = 0; i < n; i++){ const s = t.strokes[i]; if (s.dot){ dx.fillStyle = "#ff9f1c"; dx.beginPath(); dx.arc(s.pts[0].x, s.pts[0].y, 3.5, 0, 7); dx.fill(); } else { pathOf(dx, s.pts); dx.stroke(); } } dx.restore(); };
+  for (let i = 0; i < t.strokes.length; i++){
+    const s = t.strokes[i], pts = s.pts, dur = s.dot ? 450 : Math.max(650, Math.min(1500, s.len * 16)), t0 = performance.now();
+    await new Promise(res => {
+      const step = now => {
+        if (tok !== A.demoTok) return res();
+        const k = Math.min(1, (now - t0) / dur), idx = Math.max(0, Math.round(k * (pts.length - 1)));
+        dx.clearRect(0, 0, 100, 100); drawDone(i);
+        dx.save(); dx.lineCap = dx.lineJoin = "round"; dx.strokeStyle = "#ff9f1c"; dx.lineWidth = 3.8; dx.globalAlpha = 0.85;
+        if (!s.dot){ pathOf(dx, pts.slice(0, idx + 1)); dx.stroke(); } dx.restore();
+        const p = pts[idx]; dx.beginPath(); dx.arc(p.x, p.y, 4.2, 0, 7); dx.fillStyle = "#fff"; dx.fill(); dx.lineWidth = 1.6; dx.strokeStyle = "#ff6b6b"; dx.stroke();
+        if (t.strokes.length > 1){ dx.fillStyle = "#ff6b6b"; dx.font = "800 5px 'Baloo 2', sans-serif"; dx.textAlign = "center"; dx.textBaseline = "middle"; dx.fillText(String(i + 1), p.x, p.y + 0.3); }
+        if (k < 1) requestAnimationFrame(step); else res();
+      };
+      requestAnimationFrame(step);
+    });
+    if (tok !== A.demoTok) return;
+    await sleep(160);
+  }
+  if (tok !== A.demoTok) return;
+  dx.clearRect(0, 0, 100, 100); drawDone(t.strokes.length);
+  await sleep(900); if (tok === A.demoTok) dx.clearRect(0, 0, 100, 100);
+}
+
+/* ---------- buttons ---------- */
+$("hearBtn").onclick = () => speakItem(curItem(), !$("reward").hidden);
+$("showBtn").onclick = () => { if (!A.busy) demo(); };
+$("clearBtn").onclick = () => { if (A.busy) return; A.strokes = []; recompute(); redrawInk(); updateMeter(); mascot("idle"); };
+$("doneBtn").onclick = () => {
+  if (A.busy) return;
+  const r = gradeWrite();
+  if (r.ok) success(); else tryAgain(r.empty ? "Draw the letter first" : "Almost! Try again");
+};
+$("backBtn").onclick = leaveAct;
+$("prevBtn").onclick = () => { if (A.idx > 0){ A.idx--; startStage(stagesFor()[0]); } };
+$("nextBtn").onclick = () => { if (A.idx < A.items.length - 1){ A.idx++; startStage(stagesFor()[0]); } };
+document.querySelectorAll("#pips .pip").forEach(p => p.onclick = () => { if (!A.kid && stagesFor().includes(p.dataset.s)) startStage(p.dataset.s); });
+holdToOpen($("lockBtn"), () => openGate([
+  {label:"Skip this letter", run: () => advance()},
+  {label:"Leave", run: leaveAct},
+  {label:"Keep playing", cls:"pri", run: () => {}},
+]));
+function updatePips(){
+  const st = stagesFor();
+  document.querySelectorAll("#pips .pip").forEach(p => {
+    p.hidden = !st.includes(p.dataset.s);
+    p.classList.toggle("on", p.dataset.s === A.stage);
+    p.classList.toggle("ok", st.indexOf(p.dataset.s) < st.indexOf(A.stage));
+  });
+}
+function mascot(mood){ const m = $("mascot"); m.classList.remove("is-happy","is-try"); void m.getBoundingClientRect(); if (mood === "happy") m.classList.add("is-happy"); if (mood === "try") m.classList.add("is-try"); }
+
+/* ---------- rewards and flow ---------- */
+function addStar(level){
+  const k = pk(curItem().c);
+  if ((S.prog[k] || 0) < level) S.prog[k] = level;
+  S.stars++; save(); $("starsA").textContent = S.stars;
+}
+async function success(){
+  if (A.busy) return;
+  A.busy = true; clearTimeout(A.idle); A.demoTok++; dx.clearRect(0, 0, 100, 100);
+  const tok = A.tok, st = stagesFor(), last = A.stage === st[st.length - 1], it = curItem();
+  chime(); mascot("happy"); confetti(last ? 140 : 80);
+  addStar(last && st.length > 1 ? 2 : (st.length === 1 ? (A.stage === "write" ? 2 : 1) : 1));
+  await praise(); if (tok !== A.tok) return;
+  if (!last){ startStage(st[st.indexOf(A.stage) + 1]); return; }
+  showReward(it);
+  await speakItem(it, true); if (tok !== A.tok) return;
+  await say([{t:PRAISE.en.next}], "en/next"); if (tok !== A.tok) return;
+  A.busy = false;
+}
+function showReward(it){
+  const lvl = S.prog[pk(it.c)] || 0, r = $("reward"), f = `font-family:'${L().font}','Baloo 2',sans-serif`;
+  r.innerHTML = `<div class="emo" aria-hidden="true">${it.e || "⭐"}</div><div class="wd" style="${f}">${it.w ? hl(it.w, it.c) : esc(it.c)}</div><div class="sr">${starSvg(lvl >= 1)}${starSvg(lvl >= 2)}</div><div class="rbtns"><button class="rbtn again" id="againBtn">↻ ${NEXTLBL.en[1]}</button><button class="rbtn go" id="goBtn">${NEXTLBL.en[0]} ➜</button></div>`;
+  $("goBtn").onclick = () => { if (A.busy) return; stopVoice(); advance(); };
+  $("againBtn").onclick = () => { if (A.busy) return; stopVoice(); A.tok++; r.hidden = true; startStage(stagesFor()[0]); };
+  r.hidden = false;
+}
+async function advance(){
+  const tok = ++A.tok;
+  if (A.idx >= A.items.length - 1){
+    A.busy = true; $("reward").hidden = false;
+    $("reward").innerHTML = `<div class="emo">🎉</div><div class="wd">All done!</div>`;
+    celebrate(); starRain(70); confetti(180); say([{t:"Hooray!", l:"en-US"}], "en/hooray");
+    await sleep(4000); if (tok !== A.tok) return;
+    leaveAct(); return;
+  }
+  A.idx++; startStage(stagesFor()[0]);
+}
+function leaveAct(){
+  A.on = false; A.tok++; A.demoTok++; clearTimeout(A.idle); kidExit();
+  stopVoice();
+  $("act").hidden = true; renderLang(); show("lang");
+}
+
+/* =========================================================
+   SOUND POP
+   ========================================================= */
+const G = {on:false, round:0, total:5, ans:null, items:[], tok:0, lock:false};
+function startGame(){
+  G.items = setObj().items; G.round = 0; G.on = true; G.tok++;
+  $("home").hidden = true; $("lang").hidden = true; $("game").hidden = false; kidEnter();
+  $("starsG").textContent = S.stars;
+  $("gDots").innerHTML = Array.from({length:G.total}, () => "<i></i>").join("");
+  nextRound();
+}
+function nextRound(){
+  const tok = ++G.tok; G.lock = false;
+  const pool = [...G.items].sort(() => Math.random() - .5).slice(0, 3);
+  G.ans = pool[Math.floor(Math.random() * pool.length)];
+  const wrap = $("bubbles"); wrap.innerHTML = "";
+  pool.forEach((it, i) => {
+    const b = document.createElement("button"); b.className = "bub"; b.innerHTML = glyphHTML(it);
+    b.style.background = COLORS[(i + G.round * 2) % COLORS.length]; b.style.fontFamily = `'${L().font}','Baloo 2',sans-serif`;
+    b.setAttribute("aria-label", it.c);
+    b.onclick = () => pick(it, b, tok);
+    wrap.appendChild(b);
+  });
+  $("gsay").textContent = "Which one did you hear?";
+  setTimeout(hearGame, 400);
+}
+function hearGame(){ if (G.ans) speakItem(G.ans, false); }
+async function pick(it, btn, tok){
+  if (G.lock || tok !== G.tok) return;
+  if (it !== G.ans){ boop(); btn.classList.add("bad"); setTimeout(() => btn.classList.remove("bad"), 450); $("gsay").textContent = "Try another one!"; setTimeout(hearGame, 500); return; }
+  G.lock = true; btn.classList.add("gone"); chime();
+  const r = btn.getBoundingClientRect(); confetti(70, r.left + r.width / 2, r.top + r.height / 2);
+  $("gsay").textContent = PRAISE.en.lines[0];
+  $("gDots").children[G.round].classList.add("on");
+  G.round++; S.stars++; save(); $("starsG").textContent = S.stars;
+  await praise(); if (tok !== G.tok) return;
+  if (G.round >= G.total){
+    $("bubbles").innerHTML = `<div style="font-size:40px;font-weight:800;text-align:center">🎉</div>`;
+    $("gsay").textContent = "You popped them all!"; confetti(180); celebrate(); starRain(60); await sleep(3600); if (tok !== G.tok) return;
+    leaveGame();
+  } else nextRound();
+}
+function leaveGame(){ G.on = false; G.tok++; kidExit(); stopVoice(); $("game").hidden = true; renderLang(); show("lang"); }
+$("gHear").onclick = hearGame;
+holdToOpen($("gLock"), () => openGate([
+  {label:"Skip round", run: () => nextRound()},
+  {label:"Leave", run: leaveGame},
+  {label:"Keep playing", cls:"pri", run: () => {}},
+]));
+
+/* =========================================================
+   MINI GAMES  (Shape Fit, Five Senses) -- English voice
+   ========================================================= */
+const MG = {on:false, tok:0, kind:"", round:0, total:3, lock:false, q:null, queue:[]};
+const SHAPE_IDS = ["circle","square","triangle","star","heart","diamond","rectangle","oval"];
+const shuffle = a => [...a].sort(() => Math.random() - .5);
+function shapeSvg(id, color, hole){
+  const raw = (ST.play || {})[id]; if (!raw) return "";
+  const d = raw[0].map((q,i) => (i ? "L" : "M") + q[0] + " " + q[1]).join("") + "Z";
+  return hole
+    ? `<svg viewBox="0 0 100 100"><path d="${d}" fill="rgba(35,31,77,.12)" stroke="rgba(35,31,77,.35)" stroke-width="2.5" stroke-dasharray="5 4" stroke-linejoin="round"/></svg>`
+    : `<svg viewBox="0 0 100 100"><path d="${d}" fill="${color}" stroke="rgba(0,0,0,.18)" stroke-width="2" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="3" stroke-linejoin="round" transform="translate(50 50) scale(.8) translate(-50 -50)"/></svg>`;
+}
+function startMg(kind){
+  MG.on = true; MG.kind = kind; MG.round = 0; MG.tok++; MG.lock = false;
+  MG.total = kind === "fit" ? 3 : 5; MG.queue = kind === "senses" ? buildSenses() : [];
+  $("home").hidden = true; $("lang").hidden = true; $("mg").hidden = false; kidEnter();
+  $("starsM").textContent = S.stars;
+  $("mDots").innerHTML = Array.from({length:MG.total}, () => "<i></i>").join("");
+  nextMg();
+}
+function leaveMg(){ MG.on = false; MG.tok++; kidExit(); stopVoice(); $("mg").hidden = true; renderHome(); show("home"); }
+function nextMg(){ MG.kind === "fit" ? fitRound() : sensesRound(); }
+function mgSay(text, key){ $("msay").textContent = text; return say([{t:text}], key); }
+async function mgDone(tok){
+  $("marea").innerHTML = `<div style="font-size:72px;text-align:center;margin:auto">🎉</div>`;
+  $("msay").textContent = "You did it!"; confetti(180); celebrate(); starRain(70); say([{t:"Hooray!", l:"en-US"}], "en/hooray");
+  await sleep(3800); if (tok !== MG.tok) return; leaveMg();
+}
+async function mgRoundWon(tok){
+  $("mDots").children[MG.round].classList.add("on"); MG.round++; S.stars++; save(); $("starsM").textContent = S.stars;
+  await praise(); if (tok !== MG.tok) return;
+  MG.round >= MG.total ? mgDone(tok) : nextMg();
+}
+
+/* ---- Shape Fit: drag each shape into its hole ---- */
+function fitRound(){
+  const tok = ++MG.tok; MG.lock = false; MG.left = 3;
+  const ids = shuffle(SHAPE_IDS).slice(0, 3), cols = shuffle(COLORS);
+  const a = $("marea"); a.innerHTML = "";
+  const sl = document.createElement("div"); sl.className = "slots";
+  const pc = document.createElement("div"); pc.className = "pieces";
+  shuffle(ids).forEach(id => { const d = document.createElement("div"); d.className = "slot"; d.dataset.id = id; d.innerHTML = shapeSvg(id, "", true); sl.appendChild(d); });
+  shuffle(ids).forEach(id => {
+    const d = document.createElement("div"); d.className = "piece"; d.dataset.id = id; d.innerHTML = shapeSvg(id, cols[ids.indexOf(id)]);
+    dragPiece(d, tok); pc.appendChild(d);
+  });
+  a.append(sl, pc);
+  mgSay("Fit each shape into its hole!", "mg/fit");
+}
+function dragPiece(el, tok){
+  let sx = 0, sy = 0, on = false;
+  el.addEventListener("pointerdown", e => {
+    if (MG.lock || tok !== MG.tok) return; on = true; sx = e.clientX; sy = e.clientY;
+    el.setPointerCapture(e.pointerId); el.classList.remove("back"); el.classList.add("drag");
+    say([{t:el.dataset.id}], "play/" + el.dataset.id);
+  });
+  el.addEventListener("pointermove", e => { if (on) el.style.transform = `translate(${e.clientX - sx}px,${e.clientY - sy}px) scale(1.08)`; });
+  const end = async e => {
+    if (!on) return; on = false; el.classList.remove("drag");
+    const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    let hit = null;
+    document.querySelectorAll(".slot:not(.ok)").forEach(sl => { const b = sl.getBoundingClientRect(); if (cx > b.left - 10 && cx < b.right + 10 && cy > b.top - 10 && cy < b.bottom + 10) hit = sl; });
+    if (hit && hit.dataset.id === el.dataset.id){
+      const b = hit.getBoundingClientRect(), pr = el.getBoundingClientRect(), m = el.style.transform.match(/translate\(([-\d.]+)px,([-\d.]+)px\)/) || [0,0,0];
+      el.classList.add("back"); el.style.transform = `translate(${+m[1] + (b.left + b.width/2 - cx)}px,${+m[2] + (b.top + b.height/2 - cy)}px)`;
+      await sleep(240); el.classList.add("hid"); hit.classList.add("ok");
+      hit.innerHTML = el.innerHTML; chime(); confetti(50, b.left + b.width/2, b.top + b.height/2);
+      if (--MG.left === 0){ MG.lock = true; await sleep(300); if (tok !== MG.tok) return; mgRoundWon(tok); }
+    } else {
+      if (hit) boop();
+      el.classList.add("back"); el.style.transform = "";
+    }
+  };
+  el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
+}
+
+/* ---- Five Senses ---- */
+const BODY = {see:["👀","eyes"], hear:["👂","ears"], smell:["👃","nose"], taste:["👅","tongue"], touch:["✋","hands"]};
+const SENSE_ITEMS = {
+  smell:{yes:["🌸","flower"],"also":["🍕","pizza"], no:["🥁","🌈","🧊"]},
+  taste:{yes:["🍋","lemon"],"also":["🍦","ice cream"], no:["🥁","🌈","🌸"]},
+  hear:{yes:["🥁","drum"],"also":["🔔","bell"], no:["🍋","🌈","🧊"]},
+  touch:{yes:["🧊","ice cube"],"also":["🧸","teddy bear"], no:["🌈","🌙","⭐"]},
+};
+function buildSenses(){
+  const qs = [];
+  Object.keys(BODY).forEach(k => qs.push({t:"body", s:k}));
+  ["smell","taste","hear","touch"].forEach(k => qs.push({t:"item", s:k, pick: Math.random() < .5 ? "yes" : "also"}));
+  return shuffle(qs).slice(0, 5);
+}
+function sensesRound(){
+  const tok = ++MG.tok; MG.lock = false; const q = MG.q = MG.queue[MG.round];
+  let ans, wrong, key, text;
+  if (q.t === "body"){
+    ans = BODY[q.s][0]; wrong = shuffle(Object.keys(BODY).filter(k => k !== q.s)).slice(0, 2).map(k => BODY[k][0]);
+    key = "mg/q_" + q.s; text = {see:"Which one do you see with?",hear:"Which one do you hear with?",smell:"Which one do you smell with?",taste:"Which one do you taste with?",touch:"Which one do you touch with?"}[q.s];
+    q.yes = "mg/yes_" + q.s; q.yesText = `Yes! You ${q.s} with your ${BODY[q.s][1]}!`;
+  } else {
+    const it = SENSE_ITEMS[q.s]; const c = it[q.pick]; ans = c[0]; wrong = shuffle(it.no).slice(0, 2);
+    key = "mg/qi_" + q.s; text = {smell:"Which one can you smell?",taste:"Which one can you taste?",hear:"Which one can you hear?",touch:"Which one can you touch?"}[q.s];
+    q.yes = "mg/yesi_" + q.s + "_" + c[1].replace(/ /g,"_"); q.yesText = `Yes! You can ${q.s} a ${c[1]}!`;
+  }
+  q.key = key; q.text = text;
+  const a = $("marea"); a.innerHTML = `<div class="bubbles"></div>`; const w = a.firstChild;
+  shuffle([ans, ...wrong]).forEach((e, i) => {
+    const b = document.createElement("button"); b.className = "bub emo"; b.textContent = e; b.style.animationDelay = (-i) + "s";
+    b.onclick = async () => {
+      if (MG.lock || tok !== MG.tok) return;
+      if (e !== ans){ boop(); b.classList.add("bad"); setTimeout(() => b.classList.remove("bad"), 450); mgSay("Try again!", "mg/again"); setTimeout(() => say([{t:q.text}], q.key), 1100); return; }
+      MG.lock = true; b.classList.add("gone"); chime(); const r = b.getBoundingClientRect(); confetti(70, r.left + r.width/2, r.top + r.height/2);
+      await mgSay(q.yesText, q.yes); if (tok !== MG.tok) return; mgRoundWon(tok);
+    };
+    w.appendChild(b);
+  });
+  mgSay(text, key);
+}
+$("mHear").onclick = () => { if (MG.kind === "fit") say([{t:"Fit each shape into its hole!"}], "mg/fit"); else if (MG.q) say([{t:MG.q.text}], MG.q.key); };
+holdToOpen($("mLock"), () => openGate([
+  {label:"Skip round", run: () => nextMg()},
+  {label:"Leave", run: leaveMg},
+  {label:"Keep playing", cls:"pri", run: () => {}},
+]));
+
+/* =========================================================
+   START
+   ========================================================= */
+renderHome(); show("home");
+</script>
+</body>
+</html>

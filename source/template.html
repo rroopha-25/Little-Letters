@@ -144,6 +144,20 @@ svg{display:block}
 .slot.ok svg{animation:pop .5s}
 @keyframes pop{40%{transform:scale(1.22)}}
 .bub.emo{font-size:min(20vw,96px);background:#fff;box-shadow:0 8px 0 rgba(35,31,77,.14)}
+
+/* ---------- always-on navigation ---------- */
+#nav{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:120;display:flex;gap:14px;padding:8px 12px;background:rgba(255,255,255,.92);border-radius:40px;box-shadow:0 6px 0 rgba(35,31,77,.12),0 10px 24px rgba(35,31,77,.12);backdrop-filter:blur(8px)}
+.nb{position:relative;width:60px;height:52px;border-radius:30px;border:0;background:#eef2ff;display:grid;place-items:center;cursor:pointer;touch-action:manipulation;overflow:hidden}
+.nb svg{width:28px;height:28px;fill:none;stroke:#231f4d;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#nHome{background:#ffe9a8}
+.nb:disabled{opacity:.3;cursor:default}
+.nb::after{content:"";position:absolute;left:0;bottom:0;height:5px;width:0;background:#7a5cff}
+.nb.hold::after{width:100%;transition:width .6s linear}
+#nhint{position:absolute;left:50%;top:-34px;transform:translateX(-50%);background:#231f4d;color:#fff;font-size:15px;font-weight:700;padding:5px 12px;border-radius:14px;opacity:0;transition:opacity .2s;white-space:nowrap;pointer-events:none}
+#nhint.on{opacity:1}
+#prevBtn,#nextBtn,#backBtn{display:none!important}
+#home,#lang{padding-bottom:96px!important}
+#act,#mg{padding-bottom:84px!important}
 .dots{display:flex;gap:8px}
 .dots i{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--grape)}
 .dots i.on{background:var(--sun);border-color:var(--sun)}
@@ -271,6 +285,12 @@ select{flex:1;min-width:0;font:inherit;font-size:16px;padding:10px;border-radius
   <div id="marea"></div>
 </div>
 
+<nav id="nav" aria-label="Navigation">
+  <button class="nb" id="nHome" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7M6 10v9h12v-9"/></svg></button>
+  <button class="nb" id="nBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button class="nb" id="nFwd" aria-label="Forward"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  <div id="nhint">Hold to go</div>
+</nav>
 <!-- settings sheet -->
 <div class="modal" id="sheet" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-label="Settings for grown-ups">
@@ -945,7 +965,7 @@ function startStage(stage){ paintPh();
   if (stage === "trace") setTimeout(() => { if (tok === A.tok && !A.strokes.length) demo(); }, 700);
 }
 function layout(){
-  const availH = innerHeight - 66 - 62 - 24 - 84 - 52;
+  const availH = innerHeight - 66 - 62 - 24 - 84 - 52 - 70;
   const s = Math.max(200, Math.min(innerWidth - 32, availH, 560));
   A.size = Math.floor(s); A.dpr = Math.min(devicePixelRatio || 1, 2);
   board.style.width = board.style.height = A.size + "px"; $("meter").style.maxWidth = A.size + "px";
@@ -1392,6 +1412,54 @@ holdToOpen($("mLock"), () => openGate([
   {label:"Leave", run: leaveMg},
   {label:"Keep playing", cls:"pri", run: () => {}},
 ]));
+
+/* ---------- always-on Home / Back / Forward ---------- */
+function curScreen(){ return !$("mg").hidden ? "mg" : A.on ? "act" : !$("lang").hidden ? "lang" : "home"; }
+function toHome(){
+  const c = curScreen();
+  if (c === "mg") leaveMg(); else if (c === "act"){ leaveAct(); } 
+  if (c !== "home"){ renderHome(); show("home"); }
+}
+function stepAct(d){
+  A.tok++; A.busy = false; stopVoice();
+  const n = A.idx + d; if (n < 0 || n >= A.items.length) return;
+  A.idx = n; startStage(stagesFor()[0]);
+}
+function navBack(){
+  const c = curScreen();
+  if (c === "act"){ if (A.idx > 0) stepAct(-1); else leaveAct(); }
+  else if (c === "mg") leaveMg();
+  else if (c === "lang"){ renderHome(); show("home"); }
+}
+function navFwd(){
+  const c = curScreen();
+  if (c === "act") stepAct(1);
+  else if (c === "mg"){ if (MG.kind === "fit") fitRound(); else { MG.queue.push(MG.queue.shift()); sensesRound(); } }
+  else if (c === "lang"){ const f = document.querySelector("#lang .cell"); f && f.click(); }
+}
+function updateNav(){
+  const c = curScreen();
+  $("nHome").disabled = c === "home";
+  $("nBack").disabled = c === "home";
+  $("nFwd").disabled = c === "home" || (c === "act" && A.idx >= A.items.length - 1);
+}
+function bindNav(btn, fn){
+  let t = null, held = false;
+  const gated = () => S.lock && (curScreen() === "act" || curScreen() === "mg");
+  const hint = $("nhint");
+  btn.addEventListener("pointerdown", () => {
+    if (btn.disabled) return; held = false;
+    if (!gated()) return;
+    btn.classList.add("hold");
+    t = setTimeout(() => { held = true; btn.classList.remove("hold"); fn(); }, 620);
+  });
+  const stop = () => { clearTimeout(t); btn.classList.remove("hold"); };
+  ["pointerleave","pointercancel"].forEach(e => btn.addEventListener(e, stop));
+  btn.addEventListener("pointerup", () => { if (!held && gated() && t){ hint.classList.add("on"); setTimeout(() => hint.classList.remove("on"), 1300); } stop(); });
+  btn.addEventListener("click", () => { if (btn.disabled || gated()) return; fn(); });
+}
+bindNav($("nHome"), toHome); bindNav($("nBack"), navBack); bindNav($("nFwd"), navFwd);
+setInterval(updateNav, 250); updateNav();
 
 /* =========================================================
    START
